@@ -99,9 +99,14 @@ entries.push(...extra)
 const KBI = path.join('scripts', 'data', 'kamus-kbi2016.json')
 entries.push(...JSON.parse(await fs.readFile(KBI, 'utf8')))
 
+// Kamus Indonesia-Bali (Panitia Kamus, Singaraja, 1975), parsed from the scan on
+// Wikimedia Commons by scripts/kib/. It does not mark speech levels.
+const KIB = path.join('scripts', 'data', 'kamus-kib1975.json')
+entries.push(...JSON.parse(await fs.readFile(KIB, 'utf8')))
+
 await fs.mkdir(path.dirname(OUT), { recursive: true })
 await fs.writeFile(OUT, JSON.stringify({
-  source: 'Kamus Anggah-Ungguh Kruna Bali–Indonesia / Indonesia–Bali',
+  source: 'Kamus Anggah-Ungguh Kruna Bali–Indonesia; Kamus Bali–Indonesia edisi ke-3 (Badan Bahasa, 2016, CC BY-NC 4.0); Kamus Indonesia–Bali (Balai Penelitian Bahasa Singaraja, 1975); tambahan komunitas',
   count: entries.length,
   entries,
 }))

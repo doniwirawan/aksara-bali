@@ -14,7 +14,7 @@ node parse.mjs bkuno-cols.txt ../../public/data/kamus-bali.json kuno-out.json ku
 `parse.mjs` keeps headwords only and drops anything doubtful:
 - meanings the book itself marks `(?)`;
 - name entries (`n. orang`, `n. diri`);
-- headwords that appear only once in the book;
+- headwords that appear only once in the book, unless modern Balinese still uses the word;
 - glosses with rare words, digits, stray name markers, or bits of example text.
 
-Out of 2,510 candidates, 382 passed. That set is small but clean. A native-speaker review of the rejects would be the way to grow it.
+Out of 2,510 candidates, 436 passed. That set is small but clean. A native-speaker review of the rejects would be the way to grow it.

@@ -63,6 +63,10 @@ const freq = new Map()
 for (const c of cands) for (const w of glossOf(c.def).toLowerCase().match(/[a-z]+/g) || []) freq.set(w, (freq.get(w) || 0) + 1)
 const good = (w) => known.has(w) || (freq.get(w) || 0) >= 3 || Object.values(ABBR).join(' ').split(' ').includes(w)
 
+// A word still in use in modern Balinese was read correctly even if the book has it once.
+const modern = new Set()
+for (const e of kamus) for (const f of ['a', 's', 'o', 'm']) for (const w of (e[f] || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z]+/g) || []) modern.add(w)
+
 const out = [], rejects = []
 for (const c of cands) {
   const gloss = glossOf(c.def)
@@ -71,7 +75,7 @@ for (const c of cands) {
     !/[aeiouãāīūēōéêâîû]/.test(c.word) || c.word.length < 2 ? 'head' :
     // "n. orang" / "n. diri": a personal or place name, not a definition
     /^n\.?\s|^(nama|lih|lihat|ith|lth)\b/i.test(gloss) || /^n\.?\s/.test(c.def) ? 'name' :
-    (bookFreq.get(c.word) || 0) < 2 ? 'once' :
+    (bookFreq.get(c.word) || 0) < 2 && !modern.has(c.word) ? 'once' :
     // digits, a stray "n"/"din" (the name markers) or a capitalised proper name mean
     // the gloss swallowed part of a name entry or an example
     /\d|\bn\b|\bdin\b|\b[A-Z]/.test(gloss) ? 'mixed' :

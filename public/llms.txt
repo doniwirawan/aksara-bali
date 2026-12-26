@@ -128,7 +128,7 @@ extra care.
 - Text-to-speech pronunciation of the Latin text
 - PWA (Progressive Web App) — installable, works offline
 - Companion Android app with offline converter, quizzes, and script reference
-- Balinese dictionary with speech levels (andap, alus singgih, alus sor, mider), 2,690 entries
+- Balinese dictionary with speech levels (andap, alus singgih, alus sor, mider), 6,907 entries, plus 436 Old Balinese words
 - Bilingual UI: Indonesian and English
 - Dark mode support
 - MySQL analytics backend (conversion logs, quiz results, writing checks)
