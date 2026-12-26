@@ -24,7 +24,7 @@ Visitors land from search on the converter (home), a blog post, or the Kamus. Th
 
 ## Capabilities and Constraints
 
-- Next.js 15 pages router, React 19, Bootstrap 5, lucide-react icons, Supabase auth/data, Tesseract.js OCR, driver.js tours.
+- Next.js 15 pages router, React 19, Bootstrap 5, lucide-react icons, MySQL auth/data, Tesseract.js OCR, driver.js tours.
 - UI is bilingual ID/EN via a locale toggle; dark/light mode toggle. Both must keep working.
 - Balinese glyphs render with Noto Sans Balinese.
 - Existing copy, headings and meta text carry SEO rankings and stay unless the user approves a change.

@@ -1,7 +1,8 @@
 // POST /api/events — log an analytics event (page_view, click, ...)
 // GET  /api/events — aggregate stats for the admin dashboard
 
-import { createServerClient, getUserFromRequest } from '../../utils/supabase'
+import { insert, query, utc } from '../../utils/db'
+import { getUser } from '../../utils/auth'
 
 const MAX_LEN = 200
 
@@ -17,14 +18,12 @@ export default async function handler(req, res) {
     locale = locale ? String(locale).slice(0, 8) : null
 
     try {
-      const user = await getUserFromRequest(req)
-      const supabase = createServerClient()
-      const { error } = await supabase.from('events').insert({
+      const user = await getUser(req)
+      await insert('events', {
         user_id: user?.id ?? null,
         type, name, path, locale,
-        created_at: new Date().toISOString(),
+        created_at: utc(),
       })
-      if (error) throw error
       return res.status(200).json({ success: true })
     } catch (err) {
       console.error('Event log error:', err)
@@ -34,40 +33,30 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      const supabase = createServerClient()
 
-      // Totals by type
-      const [pv, cl, dl] = await Promise.all([
-        supabase.from('events').select('*', { count: 'exact', head: true }).eq('type', 'page_view'),
-        supabase.from('events').select('*', { count: 'exact', head: true }).eq('type', 'click'),
-        // APK download-button clicks (landing + footer)
-        supabase.from('events').select('*', { count: 'exact', head: true }).eq('type', 'click').ilike('name', '%download-apk%'),
+      const [totals, counts] = await Promise.all([
+        query(`SELECT
+            COALESCE(SUM(type = 'page_view'), 0) AS pageViews,
+            COALESCE(SUM(type = 'click'), 0) AS clicks,
+            COALESCE(SUM(type = 'click' AND name LIKE '%download-apk%'), 0) AS apkDownloads,
+            COALESCE(SUM(created_at >= ?), 0) AS last7d
+          FROM events`, [utc(new Date(Date.now() - 7 * 864e5))]),
+        query('SELECT type, name, COUNT(*) AS n FROM events GROUP BY type, name'),
       ])
 
-      // Recent events for breakdowns (aggregated in JS to avoid extra DB functions)
-      const { data, error } = await supabase
-        .from('events')
-        .select('type, name, created_at')
-        .order('created_at', { ascending: false })
-        .limit(5000)
-      if (error) throw error
-
-      const since = Date.now() - 7 * 24 * 60 * 60 * 1000
       const topPages = {}
       const topClicks = {}
       const topBlog = {}
-      let last7d = 0
-      for (const e of data || []) {
-        if (new Date(e.created_at).getTime() >= since) last7d++
+      for (const e of counts) {
         if (e.type === 'page_view') {
-          topPages[e.name] = (topPages[e.name] || 0) + 1
+          topPages[e.name] = (topPages[e.name] || 0) + e.n
           // A specific blog post (not the /blog/ listing itself)
           if (e.name && e.name.startsWith('/blog/') && e.name.replace(/\/+$/, '').length > 5) {
             const slug = e.name.replace(/^\/blog\//, '').replace(/\/+$/, '')
-            topBlog[slug] = (topBlog[slug] || 0) + 1
+            topBlog[slug] = (topBlog[slug] || 0) + e.n
           }
         } else if (e.type === 'click') {
-          topClicks[e.name] = (topClicks[e.name] || 0) + 1
+          topClicks[e.name] = (topClicks[e.name] || 0) + e.n
         }
       }
       const top = (obj) => Object.entries(obj)
@@ -76,10 +65,10 @@ export default async function handler(req, res) {
         .map(([name, count]) => ({ name, count }))
 
       return res.status(200).json({
-        pageViews: pv.count ?? 0,
-        clicks: cl.count ?? 0,
-        apkDownloads: dl.count ?? 0,
-        last7d,
+        pageViews: Number(totals[0].pageViews),
+        clicks: Number(totals[0].clicks),
+        apkDownloads: Number(totals[0].apkDownloads),
+        last7d: Number(totals[0].last7d),
         topPages: top(topPages),
         topClicks: top(topClicks),
         topBlog: top(topBlog),

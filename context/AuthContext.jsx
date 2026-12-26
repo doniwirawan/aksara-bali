@@ -1,60 +1,54 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../utils/supabase'
+import { apiFetch, postJson } from '../utils/api'
 
 const AuthContext = createContext({})
+
+// Every call resolves to { data, error } and never throws, so pages only have
+// to look at `error`.
+async function call(action, body = {}) {
+  try {
+    const res = await postJson(`/api/auth/${action}`, body)
+    const data = await res.json()
+    return res.ok ? { data, error: null } : { data: null, error: { message: data.error } }
+  } catch {
+    return { data: null, error: { message: 'Tidak dapat terhubung ke server' } }
+  }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(false)
-
-  // Only the server knows which address is the admin's — asking it keeps that
-  // address out of the bundle. This drives UI affordances only; every admin
-  // route verifies the token itself.
-  const resolveAdmin = async (session) => {
-    if (!session?.access_token) return setIsAdmin(false)
-    try {
-      const res = await fetch('/api/admin-check/', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      })
-      setIsAdmin(res.ok && (await res.json()).admin === true)
-    } catch {
-      setIsAdmin(false)
-    }
-  }
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
-      resolveAdmin(session)
-    })
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-      resolveAdmin(session)
-    })
-
-    return () => subscription.unsubscribe()
+    apiFetch('/api/auth/me')
+      .then(res => (res.ok ? res.json() : { user: null }))
+      .then(({ user }) => setUser(user))
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [])
 
-  const signIn = (email, password) =>
-    supabase.auth.signInWithPassword({ email, password })
+  const signIn = async (email, password) => {
+    const result = await call('login', { email, password })
+    if (result.data) setUser(result.data.user)
+    return result
+  }
 
-  const signUp = (email, password) =>
-    supabase.auth.signUp({ email, password })
+  const signOut = async () => {
+    const result = await call('logout')
+    if (!result.error) setUser(null)
+    return result
+  }
 
-  const signOut = () => supabase.auth.signOut()
+  const signUp = (email, password) => call('register', { email, password })
 
-  // Send a password-reset email; the link returns to /auth/reset-password
-  const resetPassword = (email) =>
-    supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
-    })
+  // Mails a link that returns to /auth/reset-password
+  const resetPassword = (email) => call('forgot', { email })
 
-  // Set a new password (called from the reset-password page after the email link)
-  const updatePassword = (password) =>
-    supabase.auth.updateUser({ password })
+  // Sets a new password using the token from that link
+  const updatePassword = (password, token) => call('reset', { password, token })
+
+  // Drives UI affordances only; every admin route checks the session itself.
+  const isAdmin = user?.admin === true
 
   return (
     <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, resetPassword, updatePassword, isAdmin }}>

@@ -1,27 +1,21 @@
 // Dynamic XML sitemap — accessible at /sitemap.xml
 // Includes hreflang alternates for id/en bilingual support
 
+import { query } from '../utils/db'
+
 const BASE_URL = 'https://aksarabali.org'
 
 // Posts that live only in the hardcoded fallback in pages/blog/[slug].jsx,
-// i.e. have no row in Supabase — keep them listed so they stay indexed.
+// i.e. have no row in the database — keep them listed so they stay indexed.
 const LEGACY_BLOG_POSTS = [
   { slug: 'upaya-pelestarian-aksara-bali-digital', date: '2026-02-15', priority: '0.7' },
 ]
 
 async function fetchBlogPosts() {
   try {
-    const { createClient } = require('@supabase/supabase-js')
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    )
-    const { data } = await supabase
-      .from('blog_posts')
-      .select('slug, updated_at, created_at')
-      .eq('published', true)
+    const data = await query('SELECT slug, updated_at, created_at FROM blog_posts WHERE published = 1')
 
-    const posts = (data || []).map(p => ({
+    const posts = data.map(p => ({
       slug: p.slug,
       date: (p.updated_at || p.created_at || '').split('T')[0],
       priority: '0.7',

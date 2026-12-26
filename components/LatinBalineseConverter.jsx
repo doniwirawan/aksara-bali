@@ -19,7 +19,7 @@ import {
     AlignRight,
     Volume2
 } from 'lucide-react'
-import { authedFetch } from '../utils/supabase'
+import { apiFetch } from '../utils/api'
 import { trackEvent } from '../utils/analytics'
 import { useEmailGate } from './EmailGate'
 import { speak, canSpeak } from '../utils/speak'
@@ -1144,7 +1144,7 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
         const outputText = isReverseMode ? latinText : balineseText
         if (!inputText || inputText.length < 3) return
         const timer = setTimeout(() => {
-            authedFetch('/api/conversions', {
+            apiFetch('/api/conversions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

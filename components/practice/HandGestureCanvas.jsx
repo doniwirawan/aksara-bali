@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react'
-import { authedFetch } from '../../utils/supabase'
+import { apiFetch } from '../../utils/api'
 import { Eye, EyeOff, MousePointer2, Hand, Undo2, Trash2, Check, Camera, AlertTriangle, Pointer, Grab, Maximize, Minimize, Loader } from 'lucide-react'
 
 const CANVAS_W = 800
@@ -385,9 +385,9 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       setTimeout(() => onSolved(), 1500)
     }
 
-    // Log to Supabase (fire-and-forget)
+    // Log to the database (fire-and-forget)
     if (referenceText) {
-      authedFetch('/api/writing-checks', {
+      apiFetch('/api/writing-checks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -28,7 +28,7 @@ export default function RegisterPage() {
       setError(err.message)
       return
     }
-    setMessage('Akun berhasil dibuat! Cek email Anda untuk konfirmasi, lalu masuk.')
+    setMessage('Akun berhasil dibuat! Silakan masuk.')
   }
 
   return (

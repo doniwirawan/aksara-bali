@@ -38,14 +38,14 @@ Plus: installable as a **PWA**, **dark/light mode**, **bilingual UI**, and SEO s
 ## How it's built
 
 - **Framework:** Next.js 15 (Pages Router), JavaScript/JSX
-- **Database + Auth:** Supabase (PostgreSQL)
+- **Database + Auth:** MySQL / MariaDB
 - **Hand gestures:** MediaPipe Hands
 - **Blog photos:** Unsplash API
 - **Script font:** Noto Sans Balinese
 - **Hosting:** Vercel
 
-The transliteration logic lives in `utils/balineseConverter.js`, and the Sanskrit term list in `public/data/sanskrit-database.json`. User data (quiz results, writing checks, conversions, blog, FAQ) is stored in Supabase tables defined in `supabase-schema.sql`.
+The transliteration logic lives in `utils/balineseConverter.js`, and the Sanskrit term list in `public/data/sanskrit-database.json`. User data (quiz results, writing checks, conversions, blog, FAQ) is stored in MySQL tables defined in `supabase-schema.sql`.
 
 ---
 
-*In one sentence: it's a Next.js + Supabase web app that converts Latin text to Balinese script and helps people learn to read and write Aksara Bali through quizzes, gesture-based writing practice, and an on-screen keyboard.*
+*In one sentence: it's a Next.js + MySQL web app that converts Latin text to Balinese script and helps people learn to read and write Aksara Bali through quizzes, gesture-based writing practice, and an on-screen keyboard.*

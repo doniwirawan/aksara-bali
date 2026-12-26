@@ -1,7 +1,7 @@
 'use client'
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { Mail, X } from 'lucide-react'
-import { authedFetch } from '../utils/supabase'
+import { apiFetch } from '../utils/api'
 import { trackEvent } from '../utils/analytics'
 
 // Asks for an email before a download runs. Once someone has given theirs we
@@ -60,7 +60,7 @@ export function EmailGateProvider({ children, locale = 'en' }) {
         setSaving(true)
         setError('')
         try {
-            const res = await authedFetch('/api/email-leads', {
+            const res = await apiFetch('/api/email-leads', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -72,7 +72,7 @@ export function EmailGateProvider({ children, locale = 'en' }) {
             })
             if (!res.ok) throw new Error('save failed')
         } catch {
-            // Supabase unreachable. Losing one address beats blocking every
+            // Database unreachable. Losing one address beats blocking every
             // download on the site, so let them through.
             console.warn('[email-gate] could not save the email; letting the download through')
         }

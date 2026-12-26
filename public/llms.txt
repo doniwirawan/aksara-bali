@@ -131,14 +131,14 @@ extra care.
 - Balinese dictionary with speech levels (andap, alus singgih, alus sor, mider), 2,690 entries
 - Bilingual UI: Indonesian and English
 - Dark mode support
-- Supabase analytics backend (conversion logs, quiz results, writing checks)
+- MySQL analytics backend (conversion logs, quiz results, writing checks)
 
 ## Technical Stack
 
 - **Framework**: Next.js 15 (Pages Router)
 - **Frontend**: React 19, Bootstrap 5, Lucide React
-- **Backend**: Supabase (PostgreSQL + Auth)
-- **Deployment**: Vercel
+- **Backend**: MySQL / MariaDB
+- **Deployment**: Hostinger
 - **Script**: Unicode Balinese (U+1B00–U+1B7F)
 - **Font**: Noto Sans Balinese (Google Fonts)
 

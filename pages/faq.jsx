@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { query } from '../utils/db'
 import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -181,19 +182,11 @@ const FAQ_DATA_EN = [
 
 export async function getServerSideProps() {
   try {
-    const { createClient } = require('@supabase/supabase-js')
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    const data = await query(
+      'SELECT category, question, answer FROM faq_items WHERE published = 1 ORDER BY category, sort_order'
     )
-    const { data } = await supabase
-      .from('faq_items')
-      .select('*')
-      .eq('published', true)
-      .order('category')
-      .order('sort_order')
 
-    if (data && data.length > 0) {
+    if (data.length > 0) {
       const grouped = []
       const seen = {}
       for (const item of data) {
@@ -205,7 +198,9 @@ export async function getServerSideProps() {
       }
       return { props: { faqDataFromDB: grouped } }
     }
-  } catch {}
+  } catch (err) {
+    console.error('FAQ error:', err)
+  }
   return { props: { faqDataFromDB: null } }
 }
 

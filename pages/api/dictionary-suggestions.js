@@ -1,20 +1,10 @@
-import { createServerClient, supabase as anonClient } from '../../utils/supabase'
-import { isAdminEmail } from '../../utils/admin'
-
-async function isAdmin(req) {
-  const auth = req.headers.authorization || ''
-  const token = auth.replace('Bearer ', '')
-  if (!token) return false
-  const { data: { user } } = await anonClient.auth.getUser(token)
-  return isAdminEmail(user?.email)
-}
+import { insert, query, update, utc } from '../../utils/db'
+import { isAdmin } from '../../utils/auth'
 
 const clean = (v, max = 120) =>
   typeof v === 'string' ? v.trim().slice(0, max) : ''
 
 export default async function handler(req, res) {
-  const supabase = createServerClient()
-
   // Anyone may suggest a word or flag a wrong one; only admins can read or
   // moderate the queue.
   if (req.method === 'POST') {
@@ -39,19 +29,16 @@ export default async function handler(req, res) {
     // Honeypot: real users never fill this.
     if (clean(req.body?.website)) return res.status(200).json({ ok: true })
 
-    const { error } = await supabase.from('dictionary_suggestions')
-      .insert([{ kind, indonesian, andap, singgih, sor, mider, note, contributor, reported_entry: reportedEntry }])
-    if (error) return res.status(500).json({ error: error.message })
+    await insert('dictionary_suggestions', {
+      kind, indonesian, andap, singgih, sor, mider, note, contributor, reported_entry: reportedEntry, created_at: utc(),
+    })
     return res.status(201).json({ ok: true })
   }
 
   if (!await isAdmin(req)) return res.status(401).json({ error: 'Unauthorized' })
 
   if (req.method === 'GET') {
-    const { data, error } = await supabase.from('dictionary_suggestions')
-      .select('*').order('created_at', { ascending: false })
-    if (error) return res.status(500).json({ error: error.message })
-    return res.status(200).json(data)
+    return res.status(200).json(await query('SELECT * FROM dictionary_suggestions ORDER BY created_at DESC'))
   }
 
   if (req.method === 'PUT') {
@@ -59,9 +46,7 @@ export default async function handler(req, res) {
     if (!id || !['pending', 'accepted', 'rejected'].includes(status)) {
       return res.status(400).json({ error: 'Missing id or invalid status' })
     }
-    const { error } = await supabase.from('dictionary_suggestions')
-      .update({ status }).eq('id', id)
-    if (error) return res.status(500).json({ error: error.message })
+    await update('dictionary_suggestions', Number(id), { status })
     return res.status(200).json({ ok: true })
   }
 

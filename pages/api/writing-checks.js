@@ -1,7 +1,8 @@
 // POST /api/writing-checks — log a handwriting check result
 // GET  /api/writing-checks — get aggregate stats
 
-import { createServerClient, getUserFromRequest } from '../../utils/supabase'
+import { insert, query, utc } from '../../utils/db'
+import { getUser } from '../../utils/auth'
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
@@ -12,19 +13,17 @@ export default async function handler(req, res) {
     }
 
     try {
-      const user = await getUserFromRequest(req)
-      const supabase = createServerClient()
-      const { error } = await supabase.from('writing_checks').insert({
+      const user = await getUser(req)
+      await insert('writing_checks', {
         user_id: user?.id ?? null,
-        word_latin: wordLatin,
+        word_latin: String(wordLatin).slice(0, 200),
         score,
         precision_pct: precisionPct ?? null,
         recall_pct: recallPct ?? null,
-        passed,
-        created_at: new Date().toISOString(),
+        passed: !!passed,
+        created_at: utc(),
       })
 
-      if (error) throw error
       return res.status(200).json({ success: true })
     } catch (err) {
       console.error('Writing check log error:', err)
@@ -36,22 +35,18 @@ export default async function handler(req, res) {
     try {
       // scope=me → only this user's checks; default → community aggregate
       const scopeMe = req.query.scope === 'me'
-      const user = scopeMe ? await getUserFromRequest(req) : null
+      const user = scopeMe ? await getUser(req) : null
       if (scopeMe && !user) return res.status(401).json({ error: 'Auth required' })
 
-      const supabase = createServerClient()
-      let query = supabase
-        .from('writing_checks')
-        .select('score, passed, word_latin')
-        .order('created_at', { ascending: false })
-        .limit(100)
-      if (scopeMe) query = query.eq('user_id', user.id)
-      const { data, error } = await query
+      const data = await query(
+        `SELECT score, passed, word_latin FROM writing_checks
+         ${scopeMe ? 'WHERE user_id = ?' : ''} ORDER BY created_at DESC LIMIT 100`,
+        scopeMe ? [user.id] : []
+      )
 
-      if (error) throw error
 
-      const total = data?.length ?? 0
-      const passed = data?.filter(r => r.passed).length ?? 0
+      const total = data.length
+      const passed = data.filter(r => r.passed).length
       const avgScore = total > 0
         ? Math.round(data.reduce((s, r) => s + r.score, 0) / total)
         : 0

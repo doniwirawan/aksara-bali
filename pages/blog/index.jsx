@@ -1,22 +1,13 @@
 import Head from 'next/head'
 import { useState, useEffect } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { listPosts } from '../../utils/blog'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import { Search, Star, Calendar, Clock } from 'lucide-react'
 
 export async function getServerSideProps() {
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    )
-    const { data } = await supabase
-      .from('blog_posts')
-      .select('*')
-      .eq('published', true)
-      .order('created_at', { ascending: false })
-    const posts = (data || []).map(p => ({
+    const posts = (await listPosts()).map(p => ({
       slug: p.slug,
       title: p.title,
       titleEn: p.title_en || p.title,
@@ -25,11 +16,12 @@ export async function getServerSideProps() {
       category: p.category,
       date: p.created_at ? p.created_at.split('T')[0] : '',
       readTime: p.read_time || '5 menit',
-      tags: Array.isArray(p.tags) ? p.tags : [],
+      tags: p.tags,
       imageUrl: p.image_url || 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
     }))
     return { props: { posts } }
-  } catch {
+  } catch (err) {
+    console.error('Blog list error:', err)
     return { props: { posts: [] } }
   }
 }

@@ -1,12 +1,12 @@
 # Aksara Bali Converter
 
-A full-featured web app for learning and converting Balinese script (Aksara Bali). Built with Next.js and Supabase.
+A full-featured web app for learning and converting Balinese script (Aksara Bali). Built with Next.js and MySQL.
 
 🌐 **Live demo**: [transliterasi-latin-ke-bahasa-bali.vercel.app](https://transliterasi-latin-ke-bahasa-bali.vercel.app)
 📱 **Android app**: [Get it on Google Play (test track)](https://play.google.com/apps/internaltest/4700728977787153239) · [Download the latest APK](https://github.com/doniwirawan/aksara-bali/releases/latest)
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat&logo=next.js)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green?style=flat&logo=supabase)
+![MySQL](https://img.shields.io/badge/MySQL-MariaDB-blue?style=flat&logo=mysql)
 ![Flutter](https://img.shields.io/badge/Flutter-Android-blue?style=flat&logo=flutter)
 ![Vercel](https://img.shields.io/badge/Deployed-Vercel-black?style=flat&logo=vercel)
 ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue?style=flat)
@@ -83,7 +83,7 @@ A fully **offline** Android companion — convert, practice, and learn Aksara Ba
 
 ### 📝 Blog
 - Articles about Aksara Bali history, structure, and cultural context
-- Managed via the admin dashboard, stored in Supabase
+- Managed via the admin dashboard, stored in MySQL
 - Bilingual content (Indonesian + English), category filtering, related posts
 
 ### 📊 Learning Dashboard
@@ -92,13 +92,13 @@ A fully **offline** Android companion — convert, practice, and learn Aksara Ba
 
 ### ❓ FAQ
 - Categorized Q&A about Balinese script, app usage, and technical details
-- Admin-managed via Supabase
+- Admin-managed, stored in MySQL
 
 ### 🛡️ Admin Dashboard
 - Manage blog posts (Markdown, bilingual, Unsplash photo picker)
 - Manage FAQ items
 - View aggregate usage stats and registered users
-- Protected by Supabase JWT authentication
+- Protected by server-side sessions (HttpOnly cookie)
 
 ### Other
 - **PWA**: Install as a native app, offline basic conversion works
@@ -114,7 +114,7 @@ A fully **offline** Android companion — convert, practice, and learn Aksara Ba
 |---|---|
 | Framework | Next.js 15 (Pages Router) |
 | Language | JavaScript (JSX) |
-| Database / Auth | Supabase (PostgreSQL + Supabase Auth) |
+| Database / Auth | MySQL / MariaDB, with sessions in the same database |
 | Hand Gesture | MediaPipe Hands (via CDN) |
 | Photos | Unsplash API (with proper attribution + download tracking) |
 | Font | Noto Sans Balinese (Google Fonts) |
@@ -194,7 +194,7 @@ Future<String> toBalinese(String text) async {
 > **Logging/admin endpoints** (`/api/conversions`, `/api/quiz-results`,
 > `/api/writing-checks`, `/api/events`, `/api/blog-posts`, `/api/faq-items`,
 > `/api/admin-users`) exist for the web app's own analytics/CMS and may require a
-> Supabase auth token. For a mobile app you typically only need `/api/convert/`
+> session cookie. For a mobile app you typically only need `/api/convert/`
 > and `/api/words/`.
 
 ---
@@ -209,12 +209,11 @@ cd aksara-bali
 npm install
 ```
 
-### 2. Set up Supabase
+### 2. Set up MySQL
 
-1. Create a project at [supabase.com](https://supabase.com)
-2. Run `supabase-schema.sql` in the Supabase SQL Editor to create all tables
-3. Enable **Email Auth** under Authentication → Providers
-4. Register your admin email in Supabase Auth (Authentication → Users → Invite)
+1. Create a MySQL or MariaDB database and user
+2. Load the tables: `mysql <database> < mysql-schema.sql`
+3. Register your admin email on `/auth/register`, then use "Lupa password?" once to confirm the address
 
 ### 3. Environment variables
 
@@ -224,14 +223,7 @@ Copy `.env.example` to `.env.local` and fill in your values:
 cp .env.example .env.local
 ```
 
-| Variable | Where to find it |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Settings → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API (secret) |
-| `NEXT_PUBLIC_ADMIN_EMAIL` | The email you registered as admin |
-| `UNSPLASH_ACCESS_KEY` | [unsplash.com/developers](https://unsplash.com/developers) (optional) |
-| `NEXT_PUBLIC_SITE_URL` | Your production URL |
+Every variable is explained in `.env.example`. On the server they live in `~/.aksarabali.env`, outside the web root.
 
 ### 4. Run locally
 
@@ -245,7 +237,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Database Schema
 
-All tables are defined in `supabase-schema.sql`. Run it once in the Supabase SQL Editor.
+All tables are defined in `mysql-schema.sql`, which is safe to re-run. `scripts/supabase-to-mysql.mjs` copies data from the old Supabase project.
 
 | Table | Purpose |
 |---|---|
@@ -256,18 +248,6 @@ All tables are defined in `supabase-schema.sql`. Run it once in the Supabase SQL
 | `conversions` | Conversion log (per-user via `user_id`, plus anonymous) |
 | `events` | Generic analytics — page views & click events |
 
-Migrations (also bundled in `supabase-schema.sql`, safe to re-run):
-
-```sql
--- per-user ownership (scripts/add-user-id.sql)
-ALTER TABLE conversions    ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users(id);
-ALTER TABLE quiz_results   ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users(id);
-ALTER TABLE writing_checks ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users(id);
--- Unsplash attribution (scripts/add-unsplash-attribution.sql)
-ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS image_credit TEXT;
-ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS image_credit_url TEXT;
-ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS image_source_url TEXT;
-```
 
 ---
 
@@ -285,7 +265,7 @@ aksara-bali/
 │       ├── HandGestureCanvas.jsx    # Writing canvas + MediaPipe
 │       └── BalineseKeyboard.jsx     # On-screen keyboard
 ├── context/
-│   └── AuthContext.jsx              # Supabase auth session
+│   └── AuthContext.jsx              # Login session
 ├── pages/
 │   ├── index.jsx                    # Landing page + converter
 │   ├── practice.jsx                 # Practice hub (quiz/write/keyboard)
@@ -312,13 +292,13 @@ aksara-bali/
 │       └── admin-users.js
 ├── utils/
 │   ├── balineseConverter.js         # Transliteration engine
-│   ├── supabase.js                  # Supabase client helpers
+│   ├── db.js                        # MySQL helpers
 │   ├── admin.js                     # Admin-email check (env-based)
 │   ├── analytics.js                 # Client page-view / click tracking
 │   └── practiceTranslations.js
 ├── public/
 │   └── data/sanskrit-database.json  # 100+ Sanskrit terms
-├── supabase-schema.sql
+├── mysql-schema.sql
 ├── scripts/add-unsplash-attribution.sql
 ├── mobile-app/                      # Flutter Android app (offline converter, quiz, write)
 └── .env.example
@@ -369,7 +349,7 @@ PolyForm Noncommercial License 1.0.0 — free to use, modify, and share for
 
 ## Acknowledgements
 
-- [Supabase](https://supabase.com) — database and authentication
+- [mysql2](https://github.com/sidorares/node-mysql2) — database driver
 - [MediaPipe](https://mediapipe.dev) — hand gesture recognition
 - [Unsplash](https://unsplash.com) — photography
 - [Google Fonts — Noto Sans Balinese](https://fonts.google.com/noto/specimen/Noto+Sans+Balinese) — script rendering

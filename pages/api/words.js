@@ -1,9 +1,9 @@
-// Public practice-words API — sourced from Supabase (public.practice_words),
+// Public practice-words API — sourced from MySQL (practice_words),
 // with the bundled QUIZ_WORDS list as an offline fallback.
 //   GET /api/words/                  → all words
 //   GET /api/words/?difficulty=easy  → filter by easy | medium | hard
 // CORS-enabled for mobile/Flutter or web clients.
-import { supabase } from '../../utils/supabase'
+import { query } from '../../utils/db'
 import { convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
 
 export default async function handler(req, res) {
@@ -20,14 +20,12 @@ export default async function handler(req, res) {
   let source = 'database'
 
   try {
-    let q = supabase
-      .from('practice_words')
-      .select('latin, meaning, category, difficulty')
-      .order('sort_order', { ascending: true })
-    if (difficulty) q = q.eq('difficulty', difficulty)
-    const { data, error } = await q
-    if (error) throw error
-    if (data && data.length) words = data
+    const data = await query(
+      `SELECT latin, meaning, category, difficulty FROM practice_words
+       ${difficulty ? 'WHERE difficulty = ?' : ''} ORDER BY sort_order`,
+      difficulty ? [String(difficulty)] : []
+    )
+    if (data.length) words = data
   } catch (_) { /* fall back below */ }
 
   if (!words) {

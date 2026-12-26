@@ -1,48 +1,42 @@
-import { createServerClient, supabase as anonClient } from '../../utils/supabase'
-import { isAdminEmail } from '../../utils/admin'
+import { insert, one, pick, query, update, utc } from '../../utils/db'
+import { isAdmin } from '../../utils/auth'
 
-async function isAdmin(req) {
-  const auth = req.headers.authorization || ''
-  const token = auth.replace('Bearer ', '')
-  if (!token) return false
-  const { data: { user } } = await anonClient.auth.getUser(token)
-  return isAdminEmail(user?.email)
-}
+const FIELDS = [
+  'category', 'question', 'answer', 'sort_order', 'published',
+]
 
 export default async function handler(req, res) {
-  const supabase = createServerClient()
-
-  if (req.method === 'GET') {
+  try {
     const admin = await isAdmin(req)
-    let query = supabase.from('faq_items').select('*').order('category').order('sort_order')
-    if (!admin) query = query.eq('published', true)
-    const { data, error } = await query
-    if (error) return res.status(500).json({ error: error.message })
-    return res.status(200).json(data)
-  }
 
-  if (!await isAdmin(req)) return res.status(401).json({ error: 'Unauthorized' })
+    // GET — public: published only; admin: everything
+    if (req.method === 'GET') {
+      const rows = await query(`SELECT * FROM faq_items ${admin ? '' : 'WHERE published = 1'} ORDER BY category, sort_order`)
+      return res.status(200).json(rows)
+    }
 
-  if (req.method === 'POST') {
-    const { data, error } = await supabase.from('faq_items').insert([req.body]).select().single()
-    if (error) return res.status(500).json({ error: error.message })
-    return res.status(201).json(data)
-  }
+    if (!admin) return res.status(401).json({ error: 'Unauthorized' })
 
-  if (req.method === 'PUT') {
-    const { id, ...fields } = req.body
-    if (!id) return res.status(400).json({ error: 'Missing id' })
-    const { data, error } = await supabase.from('faq_items').update(fields).eq('id', id).select().single()
-    if (error) return res.status(500).json({ error: error.message })
-    return res.status(200).json(data)
-  }
+    if (req.method === 'POST') {
+      const id = await insert('faq_items', { ...pick(req.body, FIELDS), created_at: utc() })
+      return res.status(201).json(await one('SELECT * FROM faq_items WHERE id = ?', [id]))
+    }
 
-  if (req.method === 'DELETE') {
-    const { id } = req.body
-    if (!id) return res.status(400).json({ error: 'Missing id' })
-    const { error } = await supabase.from('faq_items').delete().eq('id', id)
-    if (error) return res.status(500).json({ error: error.message })
-    return res.status(200).json({ success: true })
+    const id = Number(req.body?.id)
+    if (!id && ['PUT', 'DELETE'].includes(req.method)) return res.status(400).json({ error: 'Missing id' })
+
+    if (req.method === 'PUT') {
+      await update('faq_items', id, pick(req.body, FIELDS))
+      return res.status(200).json(await one('SELECT * FROM faq_items WHERE id = ?', [id]))
+    }
+
+    if (req.method === 'DELETE') {
+      await query('DELETE FROM faq_items WHERE id = ?', [id])
+      return res.status(200).json({ success: true })
+    }
+  } catch (err) {
+    console.error('faq_items error:', err)
+    return res.status(500).json({ error: 'Database error' })
   }
 
   res.status(405).json({ error: 'Method not allowed' })

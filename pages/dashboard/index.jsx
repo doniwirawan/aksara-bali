@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../../context/AuthContext'
-import { authedFetch } from '../../utils/supabase'
+import { apiFetch } from '../../utils/api'
 import {
   Zap, Target, FileText, HelpCircle, BarChart3, Wrench, PenLine, Users,
   TrendingUp, Trophy, Flame, Ruler, Rocket, Lightbulb, CalendarDays, BookOpen,
@@ -47,9 +47,9 @@ export default function UserDashboard({ locale, setLocale }) {
     if (!user) return
     // scope=me → stats for the logged-in user only
     const [c, q, w] = await Promise.all([
-      authedFetch('/api/conversions?scope=me'),
-      authedFetch('/api/quiz-results?scope=me'),
-      authedFetch('/api/writing-checks?scope=me'),
+      apiFetch('/api/conversions?scope=me'),
+      apiFetch('/api/quiz-results?scope=me'),
+      apiFetch('/api/writing-checks?scope=me'),
     ]).catch(() => [])
     if (c?.ok) setStats(await c.json())
     if (q?.ok) setQuizStats(await q.json())
@@ -136,7 +136,7 @@ export default function UserDashboard({ locale, setLocale }) {
                     ? 'Permanently delete your account? This cannot be undone.'
                     : 'Hapus akun Anda secara permanen? Tindakan ini tidak dapat dibatalkan.'
                   if (!window.confirm(msg)) return
-                  const res = await authedFetch('/api/delete-account', { method: 'DELETE' })
+                  const res = await apiFetch('/api/delete-account', { method: 'DELETE' })
                   if (res.ok) { await signOut(); router.push('/') }
                   else { alert(locale === 'en' ? 'Failed to delete account.' : 'Gagal menghapus akun.') }
                 }}

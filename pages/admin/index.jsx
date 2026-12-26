@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import { supabase } from '../../utils/supabase'
+import { useAuth } from '../../context/AuthContext'
 import {
   BarChart3, PenLine, HelpCircle, Users, RefreshCw, Zap, Target, Flame,
   CheckCircle, ClipboardList, X, Image as ImageIcon, Clock, Trash2, Eye, EyeOff,
@@ -20,13 +20,13 @@ const EMPTY_FAQ = { category: 'Umum', question: '', answer: '', sort_order: 0, p
 
 export default function AdminDashboard() {
   const router = useRouter()
-  const [authenticated, setAuthenticated] = useState(false)
+  const { user, isAdmin: authenticated, signIn, signOut } = useAuth()
+  const adminEmail = user?.email || ''
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState('stats')
-  const [adminEmail, setAdminEmail] = useState('')
   const [darkMode, setDarkMode] = useState(false)
 
   useEffect(() => {
@@ -80,32 +80,7 @@ export default function AdminDashboard() {
   const [pickerLoading, setPickerLoading] = useState(false)
   const pickerPage = useRef(1)
 
-  const tokenRef = useRef('')
-  const getHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` })
-
-  // The server holds the admin address, so it answers this — see /api/admin-check.
-  const checkAdmin = async (token) => {
-    try {
-      const res = await fetch('/api/admin-check/', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!res.ok) return false
-      return (await res.json()).admin === true
-    } catch {
-      return false
-    }
-  }
-
-  useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session?.access_token) return
-      if (await checkAdmin(session.access_token)) {
-        tokenRef.current = session.access_token
-        setAdminEmail(session.user?.email || '')
-        setAuthenticated(true)
-      }
-    })
-  }, [])
+  const getHeaders = () => ({ 'Content-Type': 'application/json' })
 
   // Read ?tab= query param and apply once authenticated
   useEffect(() => {
@@ -118,16 +93,12 @@ export default function AdminDashboard() {
   const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
-    const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password })
-    if (authError) { setError('Email atau password salah'); return }
-    if (!await checkAdmin(data.session.access_token)) {
-      await supabase.auth.signOut()
+    const { data, error: authError } = await signIn(email, password)
+    if (authError) { setError(authError.message); return }
+    if (!data.user.admin) {
+      await signOut()
       setError('Akun ini bukan admin')
-      return
     }
-    tokenRef.current = data.session.access_token
-    setAdminEmail(data.user?.email || '')
-    setAuthenticated(true)
   }
 
   // ─── Stats ────────────────────────────────────────────────
@@ -440,7 +411,7 @@ export default function AdminDashboard() {
               {darkMode ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <a href="/" style={{ color: '#0d6efd', fontSize: '13px', textDecoration: 'none' }}>← Ke Aplikasi</a>
-            <button onClick={() => { sessionStorage.removeItem('admin-auth'); setAuthenticated(false) }} style={s.btnOutline}>Keluar</button>
+            <button onClick={signOut} style={s.btnOutline}>Keluar</button>
           </div>
         </header>
 
@@ -508,11 +479,6 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              <div style={{ ...s.card, background: darkMode ? '#101a2e' : '#f0f4ff', border: `1px solid ${darkMode ? '#24406e' : '#c5d8fc'}` }}>
-                <h3 style={{ fontSize: '14px', fontWeight: '600', margin: '0 0 10px', color: darkMode ? '#8ab4f8' : '#1e40af', display: 'flex', alignItems: 'center', gap: '6px' }}><ClipboardList size={15} /> Setup Supabase</h3>
-                <p style={{ fontSize: '13px', color: darkMode ? '#c7d2e5' : '#374151', margin: '0 0 8px' }}>Jalankan <code>supabase-schema.sql</code> di Supabase SQL Editor untuk membuat semua tabel (termasuk blog_posts dan faq_items).</p>
-                <p style={{ fontSize: '13px', color: darkMode ? '#c7d2e5' : '#374151', margin: 0 }}>Set env vars: <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>ADMIN_EMAIL</code></p>
-              </div>
             </>
           )}
 

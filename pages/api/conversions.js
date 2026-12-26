@@ -1,7 +1,8 @@
 // POST /api/conversions — log a conversion event
 // GET  /api/conversions — return usage stats
 
-import { createServerClient, getUserFromRequest } from '../../utils/supabase'
+import { insert, one, utc } from '../../utils/db'
+import { getUser } from '../../utils/auth'
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
@@ -12,18 +13,16 @@ export default async function handler(req, res) {
     }
 
     try {
-      const user = await getUserFromRequest(req)
-      const supabase = createServerClient()
-      const { error } = await supabase.from('conversions').insert({
+      const user = await getUser(req)
+      await insert('conversions', {
         user_id: user?.id ?? null,
         input_length: inputText.length,
         output_length: outputLength || 0,
-        mode: mode || 'latin_to_bali',
-        locale: locale || 'id',
-        created_at: new Date().toISOString(),
+        mode: String(mode || 'latin_to_bali').slice(0, 40),
+        locale: String(locale || 'id').slice(0, 8),
+        created_at: utc(),
       })
 
-      if (error) throw error
       return res.status(200).json({ success: true })
     } catch (err) {
       console.error('Conversion log error:', err)
@@ -35,16 +34,14 @@ export default async function handler(req, res) {
     try {
       // scope=me → only this user's conversions; default → community total
       const scopeMe = req.query.scope === 'me'
-      const user = scopeMe ? await getUserFromRequest(req) : null
+      const user = scopeMe ? await getUser(req) : null
       if (scopeMe && !user) return res.status(401).json({ error: 'Auth required' })
 
-      const supabase = createServerClient()
-      let query = supabase.from('conversions').select('*', { count: 'exact', head: true })
-      if (scopeMe) query = query.eq('user_id', user.id)
-      const { count, error } = await query
+      const row = scopeMe
+        ? await one('SELECT COUNT(*) AS total FROM conversions WHERE user_id = ?', [user.id])
+        : await one('SELECT COUNT(*) AS total FROM conversions')
 
-      if (error) throw error
-      return res.status(200).json({ total: count ?? 0 })
+      return res.status(200).json({ total: row.total })
     } catch (err) {
       console.error('Stats error:', err)
       return res.status(500).json({ error: 'Failed to fetch stats' })

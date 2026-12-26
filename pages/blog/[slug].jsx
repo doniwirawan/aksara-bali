@@ -4,6 +4,7 @@ import { useRouter } from 'next/router'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import { PenLine, Calendar, Clock, FileText } from 'lucide-react'
+import { getPost, relatedPosts } from '../../utils/blog'
 
 // Unsplash images: always use for blog posts
 const UNSPLASH_IMAGES = {
@@ -539,17 +540,12 @@ Teknologi bukan ancaman bagi aksara Bali — ia adalah alat. Tantangannya adalah
 }
 
 export async function getServerSideProps({ params }) {
-  const { createClient } = require('@supabase/supabase-js')
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  )
-  const { data } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('slug', params.slug)
-    .eq('published', true)
-    .single()
+  let data = null
+  try {
+    data = await getPost(params.slug)
+  } catch (err) {
+    console.error('Blog post error:', err)
+  }
 
   const normalizePost = (d) => ({
     title: d.title,
@@ -559,7 +555,7 @@ export async function getServerSideProps({ params }) {
     date: d.created_at ? d.created_at.split('T')[0] : '',
     category: d.category,
     readTime: d.read_time || '5 menit',
-    tags: Array.isArray(d.tags) ? d.tags : [],
+    tags: d.tags,
     imageUrl: d.image_url || 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
     imageCredit: d.image_credit || '',
     imageCreditUrl: d.image_credit_url || '',
@@ -571,27 +567,8 @@ export async function getServerSideProps({ params }) {
   if (data) {
     const post = normalizePost(data)
 
-    // Fetch 3 related posts: same category first, then any, excluding current slug
-    let { data: related } = await supabase
-      .from('blog_posts')
-      .select('slug, title, title_en, excerpt, excerpt_en, image_url, category, read_time, created_at')
-      .eq('published', true)
-      .eq('category', data.category)
-      .neq('slug', params.slug)
-      .limit(3)
-
-    if (!related || related.length < 3) {
-      const { data: more } = await supabase
-        .from('blog_posts')
-        .select('slug, title, title_en, excerpt, excerpt_en, image_url, category, read_time, created_at')
-        .eq('published', true)
-        .neq('slug', params.slug)
-        .neq('category', data.category)
-        .limit(3 - (related?.length || 0))
-      related = [...(related || []), ...(more || [])]
-    }
-
-    const relatedPosts = (related || []).map(r => ({
+    const related = await relatedPosts(data).catch(() => [])
+    const relatedCards = related.map(r => ({
       slug: r.slug,
       title: r.title,
       titleEn: r.title_en || r.title,
@@ -602,7 +579,7 @@ export async function getServerSideProps({ params }) {
       readTime: r.read_time || '5 menit',
     }))
 
-    return { props: { post, slug: params.slug, relatedPosts } }
+    return { props: { post, slug: params.slug, relatedPosts: relatedCards } }
   }
 
   // Fallback to hardcoded content

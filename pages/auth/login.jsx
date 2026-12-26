@@ -23,19 +23,7 @@ export default function LoginPage() {
       setError(err.message)
       return
     }
-    // Whether this account is an admin is the server's to answer — checking it
-    // here would inline the admin address into the public bundle.
-    let admin = false
-    try {
-      const token = data?.session?.access_token
-      if (token) {
-        const res = await fetch('/api/admin-check/', {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (res.ok) admin = (await res.json()).admin === true
-      }
-    } catch { /* not an admin, then */ }
-    router.push(admin ? '/admin' : '/')
+    router.push(data.user.admin ? '/admin' : '/')
   }
 
   return (

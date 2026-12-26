@@ -1,10 +1,10 @@
 // Lightweight client-side analytics. Fire-and-forget; never throws.
-import { authedFetch } from './supabase'
+import { apiFetch } from './api'
 
 function send(type, name, path) {
   if (typeof window === 'undefined' || !name) return
   try {
-    authedFetch('/api/events', {
+    apiFetch('/api/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

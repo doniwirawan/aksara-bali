@@ -26,8 +26,13 @@ export default function ResetPasswordPage() {
       setError('Password tidak cocok.')
       return
     }
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
+    if (!token) {
+      setError('Buka halaman ini lewat tautan reset di email Anda.')
+      return
+    }
     setLoading(true)
-    const { error: err } = await updatePassword(password)
+    const { error: err } = await updatePassword(password, token)
     setLoading(false)
     if (err) {
       setError(err.message)

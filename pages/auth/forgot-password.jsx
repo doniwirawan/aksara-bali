@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
               padding: '16px', borderRadius: 0, background: 'var(--ok-tint)',
               border: '1px solid var(--ok-tint)', color: '#166534', fontSize: '14px', lineHeight: 1.5,
             }}>
-              Tautan reset password telah dikirim ke <strong>{email}</strong>. Silakan periksa kotak masuk
+              Jika <strong>{email}</strong> terdaftar, tautan reset password telah dikirim. Silakan periksa kotak masuk
               (dan folder spam) Anda.
             </div>
           ) : (
