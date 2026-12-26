@@ -2,10 +2,10 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://aksarabali.doniwirawan.xyz/sitemap.xml
+Sitemap: https://aksarabali.org/sitemap.xml
 
 # LLM-friendly content file
-# https://aksarabali.doniwirawan.xyz/llms.txt
+# https://aksarabali.org/llms.txt
 
 # Crawl-delay for responsible crawling
 Crawl-delay: 10

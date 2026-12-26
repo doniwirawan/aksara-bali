@@ -6,7 +6,7 @@ A free, open-source web application for converting Latin text to traditional Bal
 
 ## Site Information
 
-- **URL**: https://aksarabali.doniwirawan.xyz
+- **URL**: https://aksarabali.org
 - **Author**: Doni Wirawan
 - **Language**: Indonesian (id), English (en)
 - **License**: PolyForm Noncommercial 1.0.0 (site); MIT (@aksara-bali npm packages)

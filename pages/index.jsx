@@ -244,7 +244,7 @@ export default function Home({ locale, setLocale }) {
                 <meta key="og:description" property="og:description" content={pageDescription} />
                 <meta key="og:locale" property="og:locale" content={locale === 'id' ? 'id_ID' : 'en_US'} />
                 <meta key="og:locale:alternate" property="og:locale:alternate" content={locale === 'id' ? 'en_US' : 'id_ID'} />
-                <meta key="og:url" property="og:url" content="https://aksarabali.doniwirawan.xyz/" />
+                <meta key="og:url" property="og:url" content="https://aksarabali.org/" />
 
                 {locale === 'id' && (
                     <>
@@ -264,7 +264,7 @@ export default function Home({ locale, setLocale }) {
                             "@type": "WebApplication",
                             "name": t.appTitle,
                             "description": pageDescription,
-                            "url": "https://aksarabali.doniwirawan.xyz/",
+                            "url": "https://aksarabali.org/",
                             "applicationCategory": "EducationalApplication",
                             "operatingSystem": "Web Browser",
                             "inLanguage": locale === 'id' ? ['id-ID', 'ban'] : ['en-US', 'ban'],

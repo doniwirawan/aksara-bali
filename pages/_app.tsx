@@ -51,11 +51,11 @@ const generateStructuredData = (locale) => {
         "@graph": [
             {
                 "@type": "WebApplication",
-                "@id": "https://aksarabali.doniwirawan.xyz/#webapp",
+                "@id": "https://aksarabali.org/#webapp",
                 "name": content.appName,
                 "alternateName": content.siteName,
                 "description": content.description,
-                "url": "https://aksarabali.doniwirawan.xyz/",
+                "url": "https://aksarabali.org/",
                 "applicationCategory": "EducationalApplication",
                 "applicationSubCategory": "Language Tool",
                 "operatingSystem": "Web Browser",
@@ -136,12 +136,12 @@ const generateStructuredData = (locale) => {
                         ? "Fokus pelestarian budaya"
                         : "Cultural preservation focus"
                 ],
-                "screenshot": "https://aksarabali.doniwirawan.xyz/icons/android-chrome-512x512.png"
+                "screenshot": "https://aksarabali.org/icons/android-chrome-512x512.png"
             },
             {
                 "@type": "WebSite",
-                "@id": "https://aksarabali.doniwirawan.xyz/#website",
-                "url": "https://aksarabali.doniwirawan.xyz/",
+                "@id": "https://aksarabali.org/#website",
+                "url": "https://aksarabali.org/",
                 "name": content.siteName,
                 "description": content.description,
                 "inLanguage": isIndonesian ? 'id-ID' : 'en-US',
@@ -149,23 +149,23 @@ const generateStructuredData = (locale) => {
                     "@type": "SearchAction",
                     "target": {
                         "@type": "EntryPoint",
-                        "urlTemplate": "https://aksarabali.doniwirawan.xyz/?q={search_term_string}"
+                        "urlTemplate": "https://aksarabali.org/?q={search_term_string}"
                     },
                     "query-input": "required name=search_term_string"
                 },
                 "mainEntity": {
-                    "@id": "https://aksarabali.doniwirawan.xyz/#webapp"
+                    "@id": "https://aksarabali.org/#webapp"
                 }
             },
             {
                 "@type": "Organization",
-                "@id": "https://aksarabali.doniwirawan.xyz/#organization",
+                "@id": "https://aksarabali.org/#organization",
                 "name": "Balinese Script Converter",
                 "alternateName": "Aksara Bali Converter",
-                "url": "https://aksarabali.doniwirawan.xyz/",
+                "url": "https://aksarabali.org/",
                 "logo": {
                     "@type": "ImageObject",
-                    "url": "https://aksarabali.doniwirawan.xyz/icons/android-chrome-512x512.png",
+                    "url": "https://aksarabali.org/icons/android-chrome-512x512.png",
                     "width": 512,
                     "height": 512,
                     "caption": isIndonesian ? "Logo Konverter Aksara Bali" : "Balinese Script Converter Logo"
@@ -200,7 +200,7 @@ const generateStructuredData = (locale) => {
             },
             {
                 "@type": "CreativeWork",
-                "@id": "https://aksarabali.doniwirawan.xyz/#creativework",
+                "@id": "https://aksarabali.org/#creativework",
                 "name": isIndonesian ? "Konverter Aksara Bali" : "Balinese Script Converter",
                 "description": content.description,
                 "creator": {
@@ -260,7 +260,7 @@ const generateStructuredData = (locale) => {
             },
             {
                 "@type": "FAQPage",
-                "@id": "https://aksarabali.doniwirawan.xyz/#faq",
+                "@id": "https://aksarabali.org/#faq",
                 "mainEntity": [
                     {
                         "@type": "Question",
@@ -298,7 +298,7 @@ const generateBreadcrumbData = (locale, router) => {
             "@type": "ListItem",
             "position": 1,
             "name": isIndonesian ? "Beranda" : "Home",
-            "item": "https://aksarabali.doniwirawan.xyz/"
+            "item": "https://aksarabali.org/"
         }
     ]
 
@@ -308,7 +308,7 @@ const generateBreadcrumbData = (locale, router) => {
             "@type": "ListItem",
             "position": index + 2,
             "name": segment.charAt(0).toUpperCase() + segment.slice(1),
-            "item": `https://aksarabali.doniwirawan.xyz/${pathSegments.slice(0, index + 1).join('/')}`
+            "item": `https://aksarabali.org/${pathSegments.slice(0, index + 1).join('/')}`
         })
     })
 
@@ -414,7 +414,7 @@ function MyApp({ Component, pageProps }) {
     const isIndonesian = locale === 'id'
 
     // Generate SEO-optimized URLs
-    const canonicalUrl = `https://aksarabali.doniwirawan.xyz${router.asPath.split('?')[0]}`
+    const canonicalUrl = `https://aksarabali.org${router.asPath.split('?')[0]}`
 
     return (
         <>
@@ -475,7 +475,7 @@ function MyApp({ Component, pageProps }) {
                 <meta key="og:site_name" property="og:site_name" content={currentContent.siteName} />
                 <meta key="og:locale" property="og:locale" content={isIndonesian ? 'id_ID' : 'en_US'} />
                 <meta key="og:locale:alternate" property="og:locale:alternate" content={isIndonesian ? 'en_US' : 'id_ID'} />
-                <meta key="og:image" property="og:image" content="https://aksarabali.doniwirawan.xyz/og-image.jpg" />
+                <meta key="og:image" property="og:image" content="https://aksarabali.org/og-image.jpg" />
                 <meta key="og:image:alt" property="og:image:alt" content={currentContent.shortDescription} />
                 <meta key="og:image:width" property="og:image:width" content="1200" />
                 <meta key="og:image:height" property="og:image:height" content="630" />
@@ -486,7 +486,7 @@ function MyApp({ Component, pageProps }) {
                 <meta key="twitter:creator" name="twitter:creator" content="@DoniWirawan" />
                 <meta key="twitter:title" name="twitter:title" content={currentContent.ogTitle} />
                 <meta key="twitter:description" name="twitter:description" content={currentContent.twitterDescription} />
-                <meta key="twitter:image" name="twitter:image" content="https://aksarabali.doniwirawan.xyz/og-image.jpg" />
+                <meta key="twitter:image" name="twitter:image" content="https://aksarabali.org/og-image.jpg" />
                 <meta key="twitter:image:alt" name="twitter:image:alt" content={currentContent.shortDescription} />
 
                 {/* Additional SEO Meta Tags */}

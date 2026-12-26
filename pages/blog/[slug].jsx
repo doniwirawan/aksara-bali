@@ -733,7 +733,7 @@ export default function BlogPost({ post, slug, locale, setLocale, relatedPosts =
   const borderColor = darkMode ? 'var(--line)' : 'var(--line)'
   const mutedColor = darkMode ? 'var(--mute)' : 'var(--mute)'
 
-  const BASE = 'https://aksarabali.doniwirawan.xyz'
+  const BASE = 'https://aksarabali.org'
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -777,7 +777,7 @@ export default function BlogPost({ post, slug, locale, setLocale, relatedPosts =
         <meta key="og:image" property="og:image" content={post.imageUrl} />
         <meta key="og:image:width" property="og:image:width" content="1200" />
         <meta key="og:image:height" property="og:image:height" content="630" />
-        <meta key="og:url" property="og:url" content={`https://aksarabali.doniwirawan.xyz/blog/${slug}`} />
+        <meta key="og:url" property="og:url" content={`https://aksarabali.org/blog/${slug}`} />
         <meta property="article:published_time" content={post.date} />
         <meta property="article:author" content="Doni Wirawan" />
         <meta property="article:tag" content={post.tags.join(',')} />
@@ -786,7 +786,7 @@ export default function BlogPost({ post, slug, locale, setLocale, relatedPosts =
         <meta key="twitter:description" name="twitter:description" content={post.description} />
         <meta key="twitter:image" name="twitter:image" content={post.imageUrl} />
         <meta name="robots" content="index, follow, max-image-preview:large" />
-        <link key="canonical" rel="canonical" href={`https://aksarabali.doniwirawan.xyz/blog/${slug}`} />
+        <link key="canonical" rel="canonical" href={`https://aksarabali.org/blog/${slug}`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </Head>
 

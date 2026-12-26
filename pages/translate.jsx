@@ -6,7 +6,7 @@ import { Search, Copy, Check, BookOpen, ExternalLink, Info, Plus, Flag } from 'l
 import { convertLatinToBalinese } from '../utils/balineseConverter'
 import { createKamus } from '@aksara-bali/kamus'
 
-const BASE = 'https://aksarabali.doniwirawan.xyz'
+const BASE = 'https://aksarabali.org'
 
 // Speech-level columns as they appear in the source dictionary.
 const LEVELS = [

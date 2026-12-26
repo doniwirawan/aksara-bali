@@ -87,19 +87,19 @@ export default function BlogIndex({ locale, setLocale, posts = [] }) {
     '@type': 'Blog',
     name: 'Blog Aksara Bali',
     description: 'Artikel tentang aksara Bali, sejarah, cara belajar, dan pelestarian budaya Bali',
-    url: 'https://aksarabali.doniwirawan.xyz/blog',
+    url: 'https://aksarabali.org/blog',
     inLanguage: ['id', 'en'],
     publisher: {
       '@type': 'Organization',
       name: 'Aksara Bali Converter',
-      url: 'https://aksarabali.doniwirawan.xyz',
+      url: 'https://aksarabali.org',
     },
     blogPost: posts.map(post => ({
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.excerpt,
       datePublished: post.date,
-      url: `https://aksarabali.doniwirawan.xyz/blog/${post.slug}`,
+      url: `https://aksarabali.org/blog/${post.slug}`,
       keywords: post.tags.join(', '),
       image: post.imageUrl,
       author: { '@type': 'Person', name: 'Doni Wirawan' },
@@ -116,16 +116,16 @@ export default function BlogIndex({ locale, setLocale, posts = [] }) {
         <meta key="og:title" property="og:title" content="Blog Aksara Bali — Artikel Budaya & Panduan Belajar" />
         <meta key="og:description" property="og:description" content="Artikel mendalam tentang aksara Bali: sejarah, cara belajar, linguistik, dan pelestarian budaya." />
         <meta key="og:type" property="og:type" content="website" />
-        <meta key="og:image" property="og:image" content={posts[0]?.imageUrl || 'https://aksarabali.doniwirawan.xyz/og-image.jpg'} />
+        <meta key="og:image" property="og:image" content={posts[0]?.imageUrl || 'https://aksarabali.org/og-image.jpg'} />
         <meta key="og:image:width" property="og:image:width" content="1200" />
         <meta key="og:image:height" property="og:image:height" content="630" />
-        <meta key="og:url" property="og:url" content="https://aksarabali.doniwirawan.xyz/blog" />
+        <meta key="og:url" property="og:url" content="https://aksarabali.org/blog" />
         <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
         <meta key="twitter:title" name="twitter:title" content="Blog Aksara Bali — Artikel Budaya & Panduan Belajar" />
         <meta key="twitter:description" name="twitter:description" content="Artikel mendalam tentang aksara Bali: sejarah, cara belajar, linguistik, dan pelestarian budaya." />
-        <meta key="twitter:image" name="twitter:image" content={posts[0]?.imageUrl || 'https://aksarabali.doniwirawan.xyz/og-image.jpg'} />
+        <meta key="twitter:image" name="twitter:image" content={posts[0]?.imageUrl || 'https://aksarabali.org/og-image.jpg'} />
         <meta name="robots" content="index, follow, max-image-preview:large" />
-        <link key="canonical" rel="canonical" href="https://aksarabali.doniwirawan.xyz/blog" />
+        <link key="canonical" rel="canonical" href="https://aksarabali.org/blog" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
