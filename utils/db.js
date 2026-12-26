@@ -4,13 +4,14 @@
 // web root (default ~/.aksarabali.env, override with AKSARA_ENV_FILE), so the
 // database password never has to sit in the repo or a build.
 import { readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { userInfo } from 'node:os'
 import mysql from 'mysql2/promise'
 
 function readEnvFile() {
   const values = {}
   try {
-    const file = process.env.AKSARA_ENV_FILE || `${homedir()}/.aksarabali.env`
+    // userInfo(), not homedir(): Hostinger runs the app with HOME set to the site folder.
+    const file = process.env.AKSARA_ENV_FILE || `${userInfo().homedir}/.aksarabali.env`
     for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
       const m = line.match(/^([A-Z_]+)=(.*)$/)
       if (m) values[m[1]] = m[2].trim()
