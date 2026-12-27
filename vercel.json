@@ -5,10 +5,29 @@
   "buildCommand": "echo skip",
   "outputDirectory": "old-domain",
   "redirects": [
-    { "source": "/((?!api/|data/|sw\\.js).*)", "destination": "https://aksarabali.org/$1", "permanent": true }
+    {
+      "source": "/",
+      "destination": "https://aksarabali.org/",
+      "permanent": true
+    },
+    {
+      "source": "/((?!api/|data/|sw\\.js).*)",
+      "destination": "https://aksarabali.org/$1",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://aksarabali.org/api/:path*/" },
-    { "source": "/data/:path*", "destination": "https://aksarabali.org/data/:path*" }
+    {
+      "source": "/api/:path*/",
+      "destination": "https://aksarabali.org/api/:path*/"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://aksarabali.org/api/:path*/"
+    },
+    {
+      "source": "/data/:path*",
+      "destination": "https://aksarabali.org/data/:path*"
+    }
   ]
 }
