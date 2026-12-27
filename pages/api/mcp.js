@@ -1,10 +1,11 @@
 // MCP server (Streamable HTTP, stateless) at https://aksarabali.org/api/mcp/
 // Every tool runs the matching REST handler, so both share one set of rules.
-// Works without an account; a personal API key adds what that account may do.
+// Needs a personal API key from a signed-in account; the tools follow what that account may do.
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { toNodeHandler } from '@modelcontextprotocol/node'
 import { z } from 'zod'
-import { canReview, clientIp, getUser } from '../../utils/auth'
+import { insert, utc } from '../../utils/db'
+import { allowAttempt, canReview, clientIp, getUser } from '../../utils/auth'
 import { convertBalineseToLatin } from '../../utils/balineseConverter'
 import { DIFFICULTIES, QUIZ_CATEGORIES } from '../../utils/quizCategories'
 import convert from './convert'
@@ -18,6 +19,7 @@ import conversions from './conversions'
 import quizResults from './quiz-results'
 
 const SITE = 'https://aksarabali.org'
+const HOURLY_LIMIT = 300 // tool calls per account
 
 function buildServer(req, user) {
   const server = new McpServer({ name: 'aksara-bali', title: 'Aksara Bali', version: '1.0.0', websiteUrl: SITE }, {
@@ -46,7 +48,15 @@ function buildServer(req, user) {
     content: [{ type: 'text', text: JSON.stringify(data, null, 1) }], ...(ok ? {} : { isError: true }),
   })
   const tool = (name, description, shape, annotations, run) =>
-    server.registerTool(name, { description, inputSchema: z.object(shape), annotations }, run)
+    server.registerTool(name, { description, inputSchema: z.object(shape), annotations }, async (args) => {
+      if (!await allowAttempt('mcp', user.id, HOURLY_LIMIT, 60)) {
+        return reply({ ok: false, data: { error: `Limit reached: ${HOURLY_LIMIT} calls an hour per account. Try again later.` } })
+      }
+      // The tool's name only, never what was asked.
+      await insert('events', { user_id: user.id, type: 'mcp', name, created_at: utc() })
+        .catch(err => console.error('MCP usage not recorded:', err.message))
+      return run(args)
+    })
 
   const read = { readOnlyHint: true, openWorldHint: false }
   const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
@@ -94,7 +104,7 @@ function buildServer(req, user) {
       async (a) => reply(await call(suggestions, 'PUT', { body: a })))
   }
 
-  if (user?.admin) {
+  if (user.admin) {
     const str = z.string().optional()
     tool('save_article', 'Create an article, or change one when id is given; fields left out stay as they are. New articles are drafts unless published is true.',
       {
@@ -129,8 +139,9 @@ export default async function handler(req, res) {
   try {
     // Keys only: a browser's session cookie never counts here.
     const user = req.headers.authorization ? await getUser({ headers: req.headers }) : null
-    if (req.headers.authorization && !user) {
-      return res.status(401).json({ error: `Unknown API key. Make one at ${SITE}/dashboard/` })
+    if (!user) {
+      res.setHeader('WWW-Authenticate', 'Bearer')
+      return res.status(401).json({ error: `${req.headers.authorization ? 'Unknown API key.' : 'An API key is needed.'} Sign in at ${SITE}/ai/ to make one, then send it as "Authorization: Bearer aksb_...".` })
     }
     const mcp = createMcpHandler(() => buildServer(req, user), { onerror: (e) => console.error('MCP:', e.message) })
     await toNodeHandler(mcp)(req, res, req.body || undefined)

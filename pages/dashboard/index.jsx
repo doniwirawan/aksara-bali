@@ -10,7 +10,7 @@ import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageTour from '../../components/PageTour'
 import ActivityChart from '../../components/ActivityChart'
-import ApiKeys from '../../components/ApiKeys'
+import ApiKeys, { SkillCard } from '../../components/ApiKeys'
 import ContributorCard from '../../components/ContributorCard'
 
 const DASHBOARD_TOUR = [
@@ -172,6 +172,7 @@ export default function UserDashboard({ locale, setLocale }) {
           </section>
 
           <ContributorCard locale={locale} />
+          <SkillCard locale={locale} />
           <ApiKeys locale={locale} />
 
           <section className="dash-card">

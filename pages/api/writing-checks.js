@@ -38,20 +38,12 @@ export default async function handler(req, res) {
       const user = scopeMe ? await getUser(req) : null
       if (scopeMe && !user) return res.status(401).json({ error: 'Auth required' })
 
-      const data = await query(
-        `SELECT score, passed, word_latin FROM writing_checks
-         ${scopeMe ? 'WHERE user_id = ?' : ''} ORDER BY created_at DESC LIMIT 100`,
+      const [row] = await query(
+        `SELECT COUNT(*) AS total, COALESCE(SUM(passed), 0) AS passed, COALESCE(ROUND(AVG(score)), 0) AS avgScore
+         FROM writing_checks ${scopeMe ? 'WHERE user_id = ?' : ''}`,
         scopeMe ? [user.id] : []
       )
-
-
-      const total = data.length
-      const passed = data.filter(r => r.passed).length
-      const avgScore = total > 0
-        ? Math.round(data.reduce((s, r) => s + r.score, 0) / total)
-        : 0
-
-      return res.status(200).json({ total, passed, avgScore })
+      return res.status(200).json({ total: row.total, passed: Number(row.passed), avgScore: Number(row.avgScore) })
     } catch (err) {
       console.error('Writing stats error:', err)
       return res.status(500).json({ error: 'Failed to fetch writing stats' })

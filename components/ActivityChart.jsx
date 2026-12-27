@@ -1,19 +1,27 @@
 import { useState } from 'react'
 
+const PRACTICE = {
+  id: { noun: 'kegiatan', series: { quiz: 'kuis', writing: 'tulis', conversions: 'konversi' } },
+  en: { noun: 'activities', series: { quiz: 'quizzes', writing: 'writing', conversions: 'conversions' } },
+}
+
 // One bar per day, last 30 days. The line above names the day in focus.
-export default function ActivityChart({ days, locale }) {
+// `series` maps the keys to add up to their labels.
+export default function ActivityChart({ days, locale, series, noun }) {
   const en = locale === 'en'
+  const practice = PRACTICE[en ? 'en' : 'id']
+  const labels = Object.entries(series || practice.series)
   const [active, setActive] = useState(null)
-  const count = (d) => d.quiz + d.writing + d.conversions
+  const count = (d) => labels.reduce((sum, [key]) => sum + d[key], 0)
   const max = Math.max(...days.map(count), 1)
   const total = days.reduce((sum, d) => sum + count(d), 0)
   const date = (d) => new Date(`${d.day}T00:00`).toLocaleDateString(en ? 'en' : 'id', { day: 'numeric', month: 'short' })
-  const detail = (d) => `${date(d)}: ${d.quiz} ${en ? 'quizzes' : 'kuis'}, ${d.writing} ${en ? 'writing' : 'tulis'}, ${d.conversions} ${en ? 'conversions' : 'konversi'}`
+  const detail = (d) => `${date(d)}: ${labels.map(([key, label]) => `${d[key]} ${label}`).join(', ')}`
 
   return (
     <figure className="dash-activity">
       <figcaption>{active === null
-        ? (en ? `${total} activities in the last 30 days` : `${total} kegiatan dalam 30 hari terakhir`)
+        ? `${total} ${noun || practice.noun} ${en ? 'in the last 30 days' : 'dalam 30 hari terakhir'}`
         : detail(days[active])}</figcaption>
       <div className="dash-activity__bars" role="list" onMouseLeave={() => setActive(null)}>
         {days.map((d, i) => (

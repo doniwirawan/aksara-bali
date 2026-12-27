@@ -23,7 +23,9 @@ export default function LoginPage() {
       setError(err.message)
       return
     }
-    router.push(data.user.admin ? '/admin' : '/')
+    // Back to the page that asked for the login; only ever a page of this site.
+    const next = String(router.query.next || '')
+    router.push(/^\/[a-z]+\/$/.test(next) ? next : data.user.admin ? '/admin' : '/')
   }
 
   return (

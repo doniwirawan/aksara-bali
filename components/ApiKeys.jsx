@@ -1,28 +1,57 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Download, KeyRound } from 'lucide-react'
+import { BookOpen, Download, KeyRound } from 'lucide-react'
 import { apiFetch } from '../utils/api'
 import { responseError } from '../utils/errors'
 
 const MCP = 'https://aksarabali.org/api/mcp/'
 export const SKILL = 'https://github.com/doniwirawan/aksara-bali/tree/master/skills/aksara-bali'
-export const SKILL_ZIP = '/skills/aksara-bali.zip'
+export const SKILL_ZIP = '/api/skill/' // counts the download, then sends the file
 export const SKILL_INSTALL = 'npx skills add doniwirawan/aksara-bali --skill aksara-bali'
 
 const T = {
   id: {
-    title: 'Asisten AI dan API', connect: 'Pakai konverter dan kamus langsung dari asisten AI. Tambahkan alamat MCP ini sebagai konektor:', orClaude: 'Atau di Claude Code:', skill: 'Skill', skillText: 'Skill mengajari asisten AI kapan menerjemahkan, kapan mengonversi, dan tingkat tutur mana yang dipakai. Unduh lalu unggah ke asisten Anda, atau pasang dengan perintah ini:', download: 'Unduh skill (.zip)', github: 'Lihat di GitHub', keys: 'Kunci API',
-    lede: 'Tanpa kunci, data publik sudah bisa dipakai. Buat kunci untuk bertindak atas nama Anda. Kunci punya hak yang sama dengan akun Anda, jadi jangan dibagikan.',
-    docs: 'Cara memakai API dan MCP', name: 'Nama kunci', placeholder: 'mis. Laptop', make: 'Buat kunci', copy: 'Salin', copied: 'Tersalin',
-    once: 'Salin sekarang. Kunci ini tidak akan ditampilkan lagi.', none: 'Belum ada kunci.', never: 'belum pernah dipakai', used: 'dipakai',
-    remove: 'Hapus', sure: 'Yakin hapus?',
+    title: 'Asisten AI (MCP)', connect: 'Dengan MCP, asisten AI memakai konverter dan kamus ini langsung. Buat kunci dulu, lalu tambahkan alamat MCP di asisten Anda.',
+    keys: '1. Buat kunci', lede: 'Kunci menghubungkan asisten ke akun Anda dan punya hak yang sama, jadi jangan dibagikan. Batasnya 300 panggilan per jam.',
+    add: '2. Tambahkan ke asisten', address: 'Tambahkan konektor khusus dengan alamat ini:', header: 'Isi header Authorization dengan:', orClaude: 'Atau di Claude Code, cukup satu perintah:',
+    skill: 'Skill', skillText: 'Skill mengajari asisten AI kapan menerjemahkan, kapan mengonversi, dan tingkat tutur mana yang dipakai. Bisa dipakai tanpa akun. Unduh lalu unggah ke asisten Anda, atau pasang dengan perintah ini:', download: 'Unduh skill (.zip)', github: 'Lihat di GitHub',
+    docs: 'Daftar alat dan REST API', name: 'Nama kunci', placeholder: 'mis. Laptop', make: 'Buat kunci', copy: 'Salin', copied: 'Tersalin',
+    once: 'Salin sekarang. Kunci ini tidak akan ditampilkan lagi. Langkah 2 sudah memakainya.', none: 'Belum ada kunci.', never: 'belum dipakai', used: 'dipakai',
+    remove: 'Hapus', sure: 'Yakin hapus?', yours: 'KUNCI_ANDA',
   },
   en: {
-    title: 'AI assistants and API', connect: 'Use the converter and dictionary straight from an AI assistant. Add this MCP address as a connector:', orClaude: 'Or in Claude Code:', skill: 'Skill', skillText: 'The skill teaches an AI assistant when to translate, when to convert, and which speech level to use. Download it and upload it to your assistant, or install it with this command:', download: 'Download skill (.zip)', github: 'View on GitHub', keys: 'API keys',
-    lede: 'Public data works without a key. Create one to act under your account. A key can do what your account can, so keep it private.',
-    docs: 'How to use the API and MCP', name: 'Key name', placeholder: 'e.g. Laptop', make: 'Create key', copy: 'Copy', copied: 'Copied',
-    once: 'Copy it now. This key will not be shown again.', none: 'No keys yet.', never: 'never used', used: 'used',
-    remove: 'Delete', sure: 'Really delete?',
+    title: 'AI assistants (MCP)', connect: 'With MCP, an AI assistant uses this converter and dictionary directly. Create a key first, then add the MCP address to your assistant.',
+    keys: '1. Create a key', lede: 'A key connects the assistant to your account and can do what your account can, so keep it private. The limit is 300 calls an hour.',
+    add: '2. Add it to your assistant', address: 'Add a custom connector with this address:', header: 'Set the Authorization header to:', orClaude: 'Or in Claude Code, one command does it:',
+    skill: 'Skill', skillText: 'The skill teaches an AI assistant when to translate, when to convert, and which speech level to use. It works without an account. Download it and upload it to your assistant, or install it with this command:', download: 'Download skill (.zip)', github: 'View on GitHub',
+    docs: 'Tool list and REST API', name: 'Key name', placeholder: 'e.g. Laptop', make: 'Create key', copy: 'Copy', copied: 'Copied',
+    once: 'Copy it now. This key will not be shown again. Step 2 already uses it.', none: 'No keys yet.', never: 'never used', used: 'used',
+    remove: 'Delete', sure: 'Really delete?', yours: 'YOUR_KEY',
   },
+}
+
+function Copyable({ text, t }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="dash-copy">
+      <code>{text}</code>
+      <button type="button" className="dash-button is-quiet" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {})}>{copied ? t.copied : t.copy}</button>
+    </div>
+  )
+}
+
+export function SkillCard({ locale }) {
+  const t = T[locale === 'en' ? 'en' : 'id']
+  return (
+    <section id="skill" className="dash-card">
+      <h2 className="dash-card__title"><BookOpen size={18} /> {t.skill}</h2>
+      <p className="dash-note">{t.skillText}</p>
+      <Copyable text={SKILL_INSTALL} t={t} />
+      <div className="dash-links">
+        <a href={SKILL_ZIP} download="aksara-bali.zip" data-track="skill-download" className="dash-button"><Download size={16} /> {t.download}</a>
+        <a href={SKILL} target="_blank" rel="noopener noreferrer" className="dash-button is-quiet">{t.github}</a>
+      </div>
+    </section>
+  )
 }
 
 export default function ApiKeys({ locale }) {
@@ -31,7 +60,6 @@ export default function ApiKeys({ locale }) {
   const [keys, setKeys] = useState([])
   const [name, setName] = useState('')
   const [made, setMade] = useState('')
-  const [copied, setCopied] = useState('')
   const [removing, setRemoving] = useState(null)
   const [problem, setProblem] = useState('')
 
@@ -59,31 +87,14 @@ export default function ApiKeys({ locale }) {
     if (await send('DELETE', { id })) load()
   }
 
-  const copyable = (text) => (
-    <div className="dash-copy">
-      <code>{text}</code>
-      <button type="button" className="dash-button is-quiet" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(text), () => {})}>{copied === text ? t.copied : t.copy}</button>
-    </div>
-  )
+  const bearer = `Bearer ${made || t.yours}`
 
   return (
     <section id="api" className="dash-card">
       <h2 className="dash-card__title"><KeyRound size={18} /> {t.title}</h2>
       <p className="dash-note">{t.connect}</p>
-      {copyable(MCP)}
-      <p className="dash-note">{t.orClaude}</p>
-      {copyable(`claude mcp add --transport http aksara-bali ${MCP}${made && ` --header "Authorization: Bearer ${made}"`}`)}
-      <p className="dash-links"><a href="/developers/">{t.docs}</a></p>
 
-      <h3 className="dash-card__title">{t.skill}</h3>
-      <p className="dash-note">{t.skillText}</p>
-      {copyable(SKILL_INSTALL)}
-      <p className="dash-links">
-        <a href={SKILL_ZIP} download data-track="skill-download" className="dash-button"><Download size={16} /> {t.download}</a>
-        <a href={SKILL} target="_blank" rel="noopener noreferrer" className="dash-button is-quiet">{t.github}</a>
-      </p>
-
-      <h3 className="dash-card__title">{t.keys}</h3>
+      <h3 className="dash-step">{t.keys}</h3>
       <p className="dash-note">{t.lede}</p>
       <form onSubmit={make} className="dash-form">
         <label>{t.name}
@@ -95,7 +106,7 @@ export default function ApiKeys({ locale }) {
       {made && (
         <div className="dash-key" role="status">
           <p>{t.once}</p>
-          {copyable(made)}
+          <Copyable text={made} t={t} key={made} />
         </div>
       )}
       {keys.length === 0 ? <p className="dash-note">{t.none}</p> : (
@@ -108,6 +119,15 @@ export default function ApiKeys({ locale }) {
           ))}
         </ul>
       )}
+
+      <h3 className="dash-step">{t.add}</h3>
+      <p className="dash-note">{t.address}</p>
+      <Copyable text={MCP} t={t} />
+      <p className="dash-note">{t.header}</p>
+      <Copyable text={bearer} t={t} key={`h${made}`} />
+      <p className="dash-note">{t.orClaude}</p>
+      <Copyable text={`claude mcp add --transport http aksara-bali ${MCP} --header "Authorization: ${bearer}"`} t={t} key={`c${made}`} />
+      <p className="dash-links"><a href="/developers/">{t.docs}</a></p>
     </section>
   )
 }

@@ -39,26 +39,18 @@ export default async function handler(req, res) {
       const user = scopeMe ? await getUser(req) : null
       if (scopeMe && !user) return res.status(401).json({ error: 'Auth required' })
 
-      // Aggregate stats
-      const stats = await query(
-        `SELECT score, total, accuracy, max_streak, difficulty FROM quiz_results
-         ${scopeMe ? 'WHERE user_id = ?' : ''} ORDER BY accuracy DESC LIMIT 100`,
-        scopeMe ? [user.id] : []
-      )
-
-      if (stats.length === 0) {
-        return res.status(200).json({ totalSessions: 0, avgAccuracy: 0, bestStreak: 0, recentSessions: [] })
-      }
-
-      const avgAccuracy = stats.reduce((s, r) => s + r.accuracy, 0) / stats.length
-      const bestStreak = Math.max(...stats.map(r => r.max_streak))
-      const totalSessions = stats.length
+      const where = scopeMe ? 'WHERE user_id = ?' : ''
+      const args = scopeMe ? [user.id] : []
+      const [[totals], recentSessions] = await Promise.all([
+        query(`SELECT COUNT(*) AS n, COALESCE(ROUND(AVG(accuracy)), 0) AS accuracy, COALESCE(MAX(max_streak), 0) AS streak FROM quiz_results ${where}`, args),
+        query(`SELECT score, total, accuracy, max_streak, difficulty, created_at FROM quiz_results ${where} ORDER BY id DESC LIMIT 10`, args),
+      ])
 
       return res.status(200).json({
-        totalSessions,
-        avgAccuracy: Math.round(avgAccuracy),
-        bestStreak,
-        recentSessions: stats.slice(0, 10),
+        totalSessions: totals.n,
+        avgAccuracy: Number(totals.accuracy),
+        bestStreak: totals.streak,
+        recentSessions,
       })
     } catch (err) {
       console.error('Quiz stats error:', err)

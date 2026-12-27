@@ -12,7 +12,8 @@ export default async function handler(req, res) {
     if (!type || !name) return res.status(400).json({ error: 'type and name required' })
 
     // Keep values bounded
-    type = String(type).slice(0, 40)
+    // 'mcp' and 'skill' are recorded by the server; a visitor cannot fake them.
+    if (!['page_view', 'click'].includes(type)) return res.status(400).json({ error: 'Unknown type' })
     name = String(name).slice(0, MAX_LEN)
     path = path ? String(path).slice(0, MAX_LEN) : null
     locale = locale ? String(locale).slice(0, 8) : null
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
             COALESCE(SUM(type = 'page_view'), 0) AS pageViews,
             COALESCE(SUM(type = 'click'), 0) AS clicks,
             COALESCE(SUM(type = 'click' AND name LIKE '%download-apk%'), 0) AS apkDownloads,
-            COALESCE(SUM(created_at >= ?), 0) AS last7d
+            COALESCE(SUM(type IN ('page_view', 'click') AND created_at >= ?), 0) AS last7d
           FROM events`, [utc(new Date(Date.now() - 7 * 864e5))]),
         query('SELECT type, name, COUNT(*) AS n FROM events GROUP BY type, name'),
       ])
@@ -49,7 +50,8 @@ export default async function handler(req, res) {
       const topBlog = {}
       for (const e of counts) {
         if (e.type === 'page_view') {
-          topPages[e.name] = (topPages[e.name] || 0) + e.n
+          const page = `${e.name.split(/[?#]/)[0].replace(/\/+$/, '')}/`
+          topPages[page] = (topPages[page] || 0) + e.n
           // A specific blog post (not the /blog/ listing itself)
           if (e.name && e.name.startsWith('/blog/') && e.name.replace(/\/+$/, '').length > 5) {
             const slug = e.name.replace(/^\/blog\//, '').replace(/\/+$/, '')

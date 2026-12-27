@@ -37,18 +37,18 @@ const REST_KEY = [
 
 const T = {
   id: {
-    title: 'API dan MCP', meta: 'API dan server MCP Aksara Bali untuk pengembang dan asisten AI', lede: 'Pakai konverter dan kamus Aksara Bali dari program Anda, atau langsung dari asisten AI. Gratis, dan tanpa akun untuk data publik.',
-    mcp: 'Hubungkan asisten AI (MCP)', mcpText: 'Tambahkan alamat ini sebagai konektor khusus di asisten yang mendukung MCP:', claude: 'Claude Code', withKey: 'Dengan kunci API, untuk usulan atas nama Anda atau alat pengelola dan admin:',
+    title: 'API dan MCP', meta: 'API dan server MCP Aksara Bali untuk pengembang dan asisten AI', lede: 'Pakai konverter dan kamus Aksara Bali dari program Anda, atau langsung dari asisten AI. Gratis. REST API untuk data publik bisa dipakai tanpa akun; MCP perlu kunci dari akun Anda.',
+    mcp: 'Hubungkan asisten AI (MCP)', mcpText: ['Masuk dan buat kunci di ', 'halaman AI', ', lalu tambahkan alamat ini sebagai konektor khusus dengan header Authorization berisi Bearer dan kunci Anda:'], claude: 'Claude Code',
     json: 'Aplikasi lain dengan berkas konfigurasi', tools: 'Alat yang tersedia', skill: 'Skill untuk agen', skillText: 'Skill ini mengajari agen kapan harus menerjemahkan, kapan mengonversi, dan tingkat tutur mana yang dipakai:',
     rest: 'REST API', restText: 'Semua jawaban berupa JSON. Pakai alamat dengan garis miring di akhir.', key: 'Dengan kunci API', keyText: ['Buat kunci di ', 'dashboard', ', lalu kirim sebagai header. Kunci punya hak yang sama dengan akun Anda, kecuali mengubah akun: itu hanya bisa lewat peramban.'],
-    rules: 'Ketentuan', rulesText: 'Sebagian isi kamus berlisensi CC BY-NC 4.0: sebutkan sumber di kolom source, dan jangan dipakai komersial. Teks konversi maksimal 5.000 karakter. Usulan dibatasi 40 per jam.',
+    rules: 'Ketentuan', rulesText: 'Sebagian isi kamus berlisensi CC BY-NC 4.0: sebutkan sumber di kolom source, dan jangan dipakai komersial. Teks konversi maksimal 5.000 karakter. Usulan dibatasi 40 per jam, MCP 300 panggilan per jam per akun.',
   },
   en: {
-    title: 'API and MCP', meta: 'The Aksara Bali API and MCP server for developers and AI assistants', lede: 'Use the Balinese script converter and dictionary from your own program, or straight from an AI assistant. Free, with no account needed for public data.',
-    mcp: 'Connect an AI assistant (MCP)', mcpText: 'Add this address as a custom connector in any assistant that supports MCP:', claude: 'Claude Code', withKey: 'With an API key, to suggest words under your name or use the maintainer and admin tools:',
+    title: 'API and MCP', meta: 'The Aksara Bali API and MCP server for developers and AI assistants', lede: 'Use the Balinese script converter and dictionary from your own program, or straight from an AI assistant. Free. The REST API needs no account for public data; MCP needs a key from your account.',
+    mcp: 'Connect an AI assistant (MCP)', mcpText: ['Sign in and create a key on the ', 'AI page', ', then add this address as a custom connector, with an Authorization header holding Bearer and your key:'], claude: 'Claude Code',
     json: 'Other apps with a configuration file', tools: 'Tools', skill: 'Agent skill', skillText: 'The skill teaches an agent when to translate, when to convert, and which speech level to use:',
     rest: 'REST API', restText: 'Every answer is JSON. Keep the slash at the end of the address.', key: 'With an API key', keyText: ['Create a key on your ', 'dashboard', ' and send it as a header. A key can do what your account can, except change accounts: that takes a browser.'],
-    rules: 'Terms', rulesText: 'Parts of the dictionary are CC BY-NC 4.0: credit the sources in the source field and keep use non-commercial. Conversions take up to 5,000 characters. Suggestions are limited to 40 an hour.',
+    rules: 'Terms', rulesText: 'Parts of the dictionary are CC BY-NC 4.0: credit the sources in the source field and keep use non-commercial. Conversions take up to 5,000 characters. Suggestions are limited to 40 an hour, MCP to 300 calls an hour per account.',
   },
 }
 
@@ -84,14 +84,12 @@ export default function DevelopersPage({ locale, setLocale }) {
           <p className="page-lede">{t.lede}</p>
 
           <h2 id="mcp">{t.mcp}</h2>
-          <p className="dash-note">{t.mcpText}</p>
+          <p className="dash-note">{t.mcpText[0]}<a href="/ai/">{t.mcpText[1]}</a>{t.mcpText[2]}</p>
           <pre>{MCP}</pre>
           <h3>{t.claude}</h3>
-          <pre>{`claude mcp add --transport http aksara-bali ${MCP}`}</pre>
-          <p className="dash-note">{t.withKey}</p>
           <pre>{`claude mcp add --transport http aksara-bali ${MCP} --header "Authorization: Bearer aksb_..."`}</pre>
           <h3>{t.json}</h3>
-          <pre>{JSON.stringify({ mcpServers: { 'aksara-bali': { type: 'http', url: MCP } } }, null, 2)}</pre>
+          <pre>{JSON.stringify({ mcpServers: { 'aksara-bali': { type: 'http', url: MCP, headers: { Authorization: 'Bearer aksb_...' } } } }, null, 2)}</pre>
           <h3>{t.tools}</h3>
           {table(TOOLS)}
 
@@ -99,7 +97,7 @@ export default function DevelopersPage({ locale, setLocale }) {
           <p className="dash-note">{t.skillText}</p>
           <pre>{SKILL_INSTALL}</pre>
           <p className="dash-links">
-            <a href={SKILL_ZIP} download data-track="skill-download">{lang === 'en' ? 'Download (.zip)' : 'Unduh (.zip)'}</a>
+            <a href={SKILL_ZIP} download="aksara-bali.zip" data-track="skill-download">{lang === 'en' ? 'Download (.zip)' : 'Unduh (.zip)'}</a>
             <a href={SKILL}>GitHub</a>
           </p>
 

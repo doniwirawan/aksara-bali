@@ -13,7 +13,7 @@ export default async function handler(req, res) {
           (SELECT COUNT(*) FROM conversions c WHERE c.user_id = u.id) AS conversions,
           (SELECT COUNT(*) FROM quiz_results q WHERE q.user_id = u.id) AS quizzes,
           (SELECT COUNT(*) FROM writing_checks w WHERE w.user_id = u.id) AS writings
-        FROM users u ORDER BY created_at DESC LIMIT 200`))
+        FROM users u ORDER BY created_at DESC LIMIT 1000`))
     }
 
     // Grants or removes the maintainer role; either way the application is settled.
