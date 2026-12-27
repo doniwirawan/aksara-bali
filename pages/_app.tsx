@@ -430,7 +430,9 @@ function MyApp({ Component, pageProps }) {
                 <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:30" />
                 <meta name="bingbot" content="index, follow" />
 
-                <meta name="google-site-verification" content="_aSYbRPwYbUdJBDp-Y586ujgfY9XyCRKTsHhHRtNwyo" />
+                {/* Search Console: old domain, then aksarabali.org. Keys stop next/head dropping the second. */}
+                <meta key="gsv-old" name="google-site-verification" content="_aSYbRPwYbUdJBDp-Y586ujgfY9XyCRKTsHhHRtNwyo" />
+                <meta key="gsv" name="google-site-verification" content="Fxt8QnxMhdL--B4jDLqY3JFG1azCY7j_3C6BJvniP28" />
 
                 {/* Enhanced Viewport and Mobile */}
                 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover" />
