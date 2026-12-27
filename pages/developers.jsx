@@ -29,7 +29,8 @@ const REST = [
 const REST_KEY = [
   ['GET /api/progress/', 'Progres belajar Anda', 'Your learning progress'],
   ['GET /api/contributor/', 'Usulan Anda', 'Your suggestions'],
-  ['GET, PUT /api/dictionary-suggestions/', 'Pengelola: daftar usulan, lalu {id, status}', 'Maintainers: list suggestions, then {id, status}'],
+  ['PATCH, DELETE /api/contributor/', 'Ubah atau tarik usulan yang belum ditinjau: {id, ...}', 'Edit or withdraw a suggestion that is still waiting: {id, ...}'],
+  ['GET, PUT /api/dictionary-suggestions/', 'Pengelola: daftar usulan, lalu {id, status}; sertakan kata yang diperbaiki saat menerima', 'Maintainers: list suggestions, then {id, status}; add corrected words when accepting'],
   ['POST, PUT, DELETE /api/blog-posts/', 'Admin: buat, ubah, hapus artikel', 'Admin: create, change, delete articles'],
   ['POST, PUT, DELETE /api/faq-items/', 'Admin: buat, ubah, hapus FAQ', 'Admin: create, change, delete FAQ items'],
   ['GET /api/admin-users/, /api/email-leads/', 'Admin: daftar pengguna dan email (hanya baca)', 'Admin: list users and emails (read only)'],

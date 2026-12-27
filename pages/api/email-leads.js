@@ -1,12 +1,14 @@
 // POST /api/email-leads — record an email captured by the download gate
 // GET  /api/email-leads — list captured emails (admin only)
 
+import { countApi } from '../../utils/apiUsage'
 import { insert, query, utc } from '../../utils/db'
 import { isAdmin } from '../../utils/auth'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default async function handler(req, res) {
+  countApi(req)
   if (req.method === 'POST') {
     let { email, source, locale, path } = req.body || {}
     email = String(email || '').trim().toLowerCase()

@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../utils/api'
 import { responseError } from '../utils/errors'
+import SuggestionForm from './SuggestionForm'
 
 const T = {
   id: {
@@ -11,6 +12,7 @@ const T = {
     supporter: 'Anda terdaftar sebagai pendukung.', maintainer: 'Anda pengelola: Anda bisa meninjau usulan.', review: 'Tinjau usulan',
     applied: 'Lamaran Anda sebagai pengelola sedang menunggu persetujuan admin.',
     apply: 'Lamar jadi pengelola', reason: 'Pengalaman Anda dengan bahasa atau aksara Bali', send: 'Kirim lamaran',
+    edit: 'Ubah', withdraw: 'Tarik', sure: 'Ya, tarik', keep: 'Batal', withdrawn: 'Usulan ditarik.',
     mine: 'Usulan Anda', none: 'Belum ada usulan.', start: 'Usulkan kata pertama Anda di kamus',
     status: { pending: 'menunggu', accepted: 'diterima', rejected: 'ditolak' },
   },
@@ -20,6 +22,7 @@ const T = {
     supporter: 'You are registered as a supporter.', maintainer: 'You are a maintainer: you can review suggestions.', review: 'Review suggestions',
     applied: 'Your maintainer application is waiting for the admin.',
     apply: 'Apply as maintainer', reason: 'Your experience with Balinese language or script', send: 'Send application',
+    edit: 'Edit', withdraw: 'Withdraw', sure: 'Yes, withdraw', keep: 'Cancel', withdrawn: 'Suggestion withdrawn.',
     mine: 'Your suggestions', none: 'No suggestions yet.', start: 'Suggest your first word in the dictionary',
     status: { pending: 'pending', accepted: 'accepted', rejected: 'rejected' },
   },
@@ -36,10 +39,19 @@ export default function ContributorCard({ locale }) {
   const [applying, setApplying] = useState(false)
   const [message, setMessage] = useState(null)
   const [items, setItems] = useState([])
+  const [open, setOpen] = useState(null) // { id, mode: 'edit' | 'withdraw' }
+  const [result, setResult] = useState(null)
 
-  useEffect(() => {
-    apiFetch('/api/contributor').then(r => (r.ok ? r.json() : [])).then(setItems).catch(() => {})
-  }, [])
+  const load = () => apiFetch('/api/contributor').then(r => (r.ok ? r.json() : [])).then(setItems).catch(() => {})
+  useEffect(() => { load() }, [])
+
+  const change = async (method, body, done) => {
+    const res = await apiFetch('/api/contributor', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+    if (!res?.ok) return setResult({ error: true, text: await responseError(res, locale) })
+    setOpen(null)
+    setResult({ text: done })
+    await load()
+  }
 
   const save = async (e) => {
     e.preventDefault()
@@ -84,14 +96,25 @@ export default function ContributorCard({ locale }) {
       </form>
 
       <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px' }}>{t.mine}</h3>
+      <p role="status" style={{ ...muted, color: result?.error ? 'var(--danger)' : 'var(--ok)' }}>{result?.text}</p>
       {items.length === 0
         ? <p style={muted}>{t.none} <a href="/translate/" style={{ color: 'var(--accent)' }}>{t.start}</a></p>
         : (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {items.map(i => (
-              <li key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderTop: '1px solid var(--line)', fontSize: 14 }}>
-                <span style={{ overflowWrap: 'anywhere' }}>{i.indonesian}</span>
-                <span style={{ color: i.status === 'accepted' ? 'var(--ok)' : 'var(--mute)' }}>{t.status[i.status]}</span>
+              <li key={i.id} style={{ padding: '8px 0', borderTop: '1px solid var(--line)', fontSize: 14 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '6px 12px' }}>
+                  <span style={{ overflowWrap: 'anywhere', flex: '1 1 160px' }}>{i.indonesian} <span style={{ color: i.status === 'accepted' ? 'var(--ok)' : 'var(--mute)' }}>· {t.status[i.status]}</span></span>
+                  {i.status === 'pending' && open?.id !== i.id && <span style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="dash-button is-quiet" onClick={() => setOpen({ id: i.id, mode: 'edit' })}>{t.edit}</button>
+                    <button type="button" className="dash-button is-quiet" onClick={() => setOpen({ id: i.id, mode: 'withdraw' })}>{t.withdraw}</button>
+                  </span>}
+                  {open?.id === i.id && open.mode === 'withdraw' && <span style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="dash-button" onClick={() => change('DELETE', { id: i.id }, t.withdrawn)}>{t.sure}</button>
+                    <button type="button" className="dash-button is-quiet" onClick={() => setOpen(null)}>{t.keep}</button>
+                  </span>}
+                </div>
+                {open?.id === i.id && open.mode === 'edit' && <SuggestionForm item={i} locale={locale} action={t.save} withNote onSave={(words) => change('PATCH', { id: i.id, ...words }, t.saved)} onCancel={() => setOpen(null)} />}
               </li>
             ))}
           </ul>

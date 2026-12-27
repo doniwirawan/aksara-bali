@@ -6,6 +6,7 @@ import { responseError } from '../../utils/errors'
 export const day = (iso) => (iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–')
 export const time = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–')
 export const number = (n) => (n === undefined || n === null ? '–' : Number(n).toLocaleString('id-ID'))
+export const duration = (s) => (s === null || s === undefined ? '–' : s < 60 ? `${s} dtk` : s < 3600 ? `${Math.floor(s / 60)} mnt ${s % 60} dtk` : `${Math.floor(s / 3600)} jam ${Math.floor(s % 3600 / 60)} mnt`)
 export const has = (text, search) => text.toLowerCase().includes(search.trim().toLowerCase())
 
 // GET url on mount. `data` stays null until the first answer, and a failed

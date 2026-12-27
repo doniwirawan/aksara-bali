@@ -14,6 +14,7 @@ import { AuthProvider } from '../context/AuthContext'
 import { EmailGateProvider } from '../components/EmailGate'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { trackPageView, trackEvent } from '../utils/analytics'
+import { startPageTimer } from '../utils/pageTime'
 import { playTap } from '../utils/sfx'
 
 // Enhanced SEO Content in multiple languages
@@ -391,7 +392,11 @@ function MyApp({ Component, pageProps }) {
     useEffect(() => {
         if (!mounted) return
         trackPageView(router.asPath.split('?')[0])
-        const onRoute = (url) => trackPageView(url.split('?')[0])
+        const timer = startPageTimer(router.asPath.split('?')[0])
+        const onRoute = (url) => {
+            trackPageView(url.split('?')[0])
+            timer.page(url.split('?')[0])
+        }
         router.events.on('routeChangeComplete', onRoute)
         const onClick = (e) => {
             const el = e.target?.closest?.('[data-track]')
@@ -404,6 +409,7 @@ function MyApp({ Component, pageProps }) {
         }
         document.addEventListener('click', onClick)
         return () => {
+            timer.stop()
             router.events.off('routeChangeComplete', onRoute)
             document.removeEventListener('click', onClick)
         }

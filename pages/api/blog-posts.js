@@ -1,3 +1,4 @@
+import { countApi } from '../../utils/apiUsage'
 import { insert, one, pick, query, update, utc } from '../../utils/db'
 import { parseTags } from '../../utils/blog'
 import { isAdmin } from '../../utils/auth'
@@ -16,6 +17,7 @@ const fromBody = (body) => {
 const toPost = (row) => row && { ...row, tags: parseTags(row.tags) }
 
 export default async function handler(req, res) {
+  countApi(req)
   try {
     const admin = await isAdmin(req)
 

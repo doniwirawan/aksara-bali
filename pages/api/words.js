@@ -4,6 +4,7 @@
 //   GET /api/words/                  → all words
 //   GET /api/words/?difficulty=easy  → filter by easy | medium | hard
 // CORS-enabled for mobile/Flutter or web clients.
+import { countApi } from '../../utils/apiUsage'
 import { query } from '../../utils/db'
 import { acceptedQuizWords } from '../../utils/community'
 import { convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: `Method ${req.method} not allowed` })
   }
 
+  countApi(req)
   const { difficulty } = req.query
   let words = null
   let source = 'database'
@@ -39,6 +41,6 @@ export default async function handler(req, res) {
   words = [...words, ...extra.filter(w => !difficulty || w.difficulty === difficulty)]
 
   const out = words.map(w => ({ ...w, balinese: convertLatinToBalinese(w.latin) }))
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400')
+  res.setHeader('Cache-Control', 'private, max-age=300')
   return res.status(200).json({ count: out.length, source, words: out })
 }

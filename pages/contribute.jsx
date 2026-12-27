@@ -15,12 +15,12 @@ const T = {
     title: 'Kamus ini milik kita bersama',
     lede: 'Siapa pun boleh menambah kata, memperbaiki entri kamus bahasa Bali, dan menambah kata kuis. Setiap usulan ditinjau dulu, lalu langsung tampil dengan nama penyumbangnya.',
     metaTitle: 'Kontribusi untuk Kamus Bahasa Bali | Aksara Bali',
-    suggest: 'Usulkan atau sunting kata', quiz: 'Tambah kata kuis', join: 'Daftar',
+    suggest: 'Usulkan atau sunting kata', quiz: 'Tambah kata kuis', join: 'Daftar', manage: 'Kelola orang', queue: 'Kelola usulan', mine: 'Usulan saya',
     rolesTitle: 'Cara ikut serta',
     roles: [
       ['Siapa saja', 'Cari kata di kamus, lalu tambahkan yang belum ada atau sunting yang keliru. Tidak perlu akun.'],
-      ['Pendukung', 'Daftar gratis dengan nama tampilan. Usulan Anda tercatat atas nama Anda dan bisa dipantau di dashboard.'],
-      ['Pengelola', 'Penutur atau pengajar yang ikut meninjau usulan. Lamar saat mendaftar atau dari dashboard; admin yang menyetujui.'],
+      ['Pendukung', 'Daftar gratis dengan nama tampilan. Usulan Anda tercatat atas nama Anda, dan bisa diubah atau ditarik di dashboard selama belum ditinjau.'],
+      ['Pengelola', 'Penutur atau pengajar yang menerima, memperbaiki, atau menolak usulan. Lamar saat mendaftar atau dari dashboard; admin yang menyetujui.'],
     ],
     maintainers: 'Pengelola', supporters: 'Pendukung', noMaintainers: 'Belum ada pengelola. Kami mencari penutur dan pengajar bahasa Bali.', noSupporters: 'Belum ada pendukung terdaftar. Jadilah yang pertama.',
     history: 'Perubahan terbaru', noHistory: 'Belum ada perubahan yang diterima.',
@@ -32,12 +32,12 @@ const T = {
     title: 'This dictionary belongs to all of us',
     lede: 'Anyone can add words, correct entries in the Balinese dictionary, and add quiz words. Each suggestion is reviewed, then appears straight away with its contributor’s name.',
     metaTitle: 'Contribute to the Balinese Dictionary | Aksara Bali',
-    suggest: 'Suggest or edit a word', quiz: 'Add a quiz word', join: 'Register',
+    suggest: 'Suggest or edit a word', quiz: 'Add a quiz word', join: 'Register', manage: 'Manage people', queue: 'Manage suggestions', mine: 'My suggestions',
     rolesTitle: 'Ways to take part',
     roles: [
       ['Anyone', 'Search the dictionary, then add what is missing or edit what is wrong. No account needed.'],
-      ['Supporters', 'Register for free with a public name. Your suggestions are credited to you, and you can follow them on your dashboard.'],
-      ['Maintainers', 'Speakers or teachers who review suggestions. Apply when you register or from your dashboard; the admin approves.'],
+      ['Supporters', 'Register for free with a public name. Your suggestions are credited to you, and you can edit or withdraw them on your dashboard until they are reviewed.'],
+      ['Maintainers', 'Speakers or teachers who accept, correct or reject suggestions. Apply when you register or from your dashboard; the admin approves.'],
     ],
     maintainers: 'Maintainers', supporters: 'Supporters', noMaintainers: 'No maintainers yet. We are looking for Balinese speakers and teachers.', noSupporters: 'No registered supporters yet. Be the first.',
     history: 'Recent changes', noHistory: 'No accepted changes yet.',
@@ -110,6 +110,9 @@ export default function ContributePage({ locale, setLocale, overview }) {
             <a href="/translate/" data-track="contribute-suggest" style={{ ...cta, background: 'var(--red)', color: '#fff' }}>{t.suggest}</a>
             <a href="/practice/#tambah-kuis" data-track="contribute-quiz" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.quiz}</a>
             {!user && <a href="/auth/register/" data-track="contribute-register" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.join}</a>}
+            {user && <a href="/dashboard/#kontribusi" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.mine}</a>}
+            {isAdmin && <a href="/admin/?tab=users" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.manage}</a>}
+            {isAdmin && <a href="/admin/?tab=kamus" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.queue}</a>}
           </div>
 
           {isReviewer && <ReviewQueue locale={locale} isAdmin={isAdmin} onChange={() => router.replace(router.asPath, undefined, { scroll: false })} />}

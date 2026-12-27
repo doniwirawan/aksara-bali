@@ -42,7 +42,7 @@
 .dash-list small { color: var(--mute); margin-left: 8px; font-size: 13px; }
 .dash-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 16px 0 20px; }
 .dash-form label { display: grid; gap: 4px; flex: 1 1 200px; max-width: 320px; font-size: 13px; font-weight: 600; }
-.dash-form input { min-height: 44px; padding: 8px 12px; font: 400 16px var(--font-sans); border: 1px solid var(--line); border-radius: 0; background: var(--ground); color: var(--ink); }
+.dash-form input, .dash-form select { min-height: 44px; padding: 8px 12px; font: 400 16px var(--font-sans); border: 1px solid var(--line); border-radius: 0; background: var(--ground); color: var(--ink); }
 .dash-key { display: grid; gap: 4px; padding: 16px; margin-bottom: 20px; background: var(--ok-tint); border: 1px solid var(--ok); }
 .dash-key .dash-copy { margin-bottom: 0; }
 .dash-key p { margin: 0; font-size: 14px; font-weight: 600; }

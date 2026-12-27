@@ -1,10 +1,12 @@
 // GET /api/progress/?tz=480: the signed-in learner's own totals, last 30 days,
 // recent quizzes and words worth writing again. tz = minutes ahead of UTC.
+import { countApi } from '../../utils/apiUsage'
 import { query, utc } from '../../utils/db'
 import { getUser } from '../../utils/auth'
 import { apiError } from '../../utils/errors'
 
 export default async function handler(req, res) {
+  countApi(req)
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
   try {

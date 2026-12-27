@@ -1,10 +1,8 @@
-import { insert, one, query, update, utc } from '../../utils/db'
-import { QUIZ_CATEGORIES, DIFFICULTIES } from '../../utils/quizCategories'
+import { insert, one, pick, query, update, utc } from '../../utils/db'
+import { WORD_FIELDS, checkSuggestion, clean } from '../../utils/suggestion'
+import { countApi } from '../../utils/apiUsage'
 import { apiError } from '../../utils/errors'
 import { allowAttempt, canReview, clientIp, getUser } from '../../utils/auth'
-
-const clean = (v, max = 200) =>
-  typeof v === 'string' ? v.trim().slice(0, max) : ''
 
 // An edit names its entry as JSON [i,a,s,o,m]; re-encode so it matches entryKey().
 function cleanTarget(v) {
@@ -20,22 +18,9 @@ function cleanTarget(v) {
 async function suggest(req, res) {
   const body = req.body || {}
   const kind = ['flag', 'edit', 'quiz'].includes(body.kind) ? body.kind : 'add'
-  const words = {
-    indonesian: clean(body.indonesian), andap: clean(body.andap), singgih: clean(body.singgih),
-    sor: clean(body.sor), mider: clean(body.mider),
-  }
-  const note = clean(body.note, 500)
   const target = kind === 'edit' ? cleanTarget(body.target) : null
-
-  if (!words.indonesian) return res.status(400).json(apiError('needIndonesian'))
-  if (kind !== 'flag' && !(words.andap || words.singgih || words.sor || words.mider)) {
-    return res.status(400).json(apiError('needBalinese'))
-  }
-  if (kind === 'quiz' && !(/^[\p{L}' -]{2,60}$/u.test(words.andap) && QUIZ_CATEGORIES.includes(body.category) && DIFFICULTIES.includes(body.difficulty))) {
-    return res.status(400).json(apiError('badQuizWord'))
-  }
-  // Reviewers need to know what is wrong, or why it changes.
-  if (['edit', 'flag'].includes(kind) && !note) return res.status(400).json(apiError('needNote'))
+  const { error, fields } = checkSuggestion(kind, body)
+  if (error) return res.status(400).json(apiError(error))
   if (kind === 'edit' && !target) return res.status(400).json(apiError('invalid'))
   // Honeypot: real users never fill this.
   if (clean(body.website)) return res.status(200).json({ ok: true })
@@ -43,9 +28,7 @@ async function suggest(req, res) {
 
   const user = await getUser(req)
   await insert('dictionary_suggestions', {
-    kind, ...words, note, target,
-    category: kind === 'quiz' ? body.category : null,
-    difficulty: kind === 'quiz' ? body.difficulty : null,
+    kind, ...fields, target,
     user_id: user?.id ?? null,
     contributor: user ? '' : clean(body.contributor, 80),
     reported_entry: clean(body.reportedEntry, 300),
@@ -58,6 +41,7 @@ async function suggest(req, res) {
 // review; an accepted add, edit or quiz word is live at once.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
+  countApi(req)
   try {
     if (req.method === 'POST') return await suggest(req, res)
 
@@ -79,15 +63,25 @@ export default async function handler(req, res) {
       if (!id || !['pending', 'accepted', 'rejected'].includes(status)) {
         return res.status(400).json(apiError('invalid'))
       }
-      const row = await one('SELECT user_id FROM dictionary_suggestions WHERE id = ?', [Number(id)])
+      const row = await one('SELECT * FROM dictionary_suggestions WHERE id = ?', [Number(id)])
       if (!row) return res.status(404).json(apiError('notFound'))
       // A second pair of eyes; the admin may be the only one there is.
       if (row.user_id === user.id && !user.admin) {
         return res.status(403).json(apiError('ownSuggestion'))
       }
+      // Reviewers may correct the text while accepting it; the note stays the contributor's.
+      const { note, ...changes } = pick(req.body, WORD_FIELDS)
+      let corrected = {}
+      if (Object.keys(changes).length && row.kind !== 'flag') {
+        // Later edits refer to an accepted entry by its text, so that must not change.
+        if (row.status !== 'pending' || status !== 'accepted') return res.status(400).json(apiError('invalid'))
+        const { error, fields } = checkSuggestion(row.kind, { ...row, ...changes })
+        if (error) return res.status(400).json(apiError(error))
+        corrected = fields
+      }
       const pending = status === 'pending'
       await update('dictionary_suggestions', Number(id), {
-        status, reviewed_by: pending ? null : user.id, reviewed_at: pending ? null : utc(),
+        ...corrected, status, reviewed_by: pending ? null : user.id, reviewed_at: pending ? null : utc(),
       })
       return res.status(200).json({ ok: true })
     }

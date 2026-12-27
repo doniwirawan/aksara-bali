@@ -1,3 +1,4 @@
+import { countApi } from '../../utils/apiUsage'
 import { insert, one, pick, query, update, utc } from '../../utils/db'
 import { isAdmin } from '../../utils/auth'
 
@@ -6,6 +7,7 @@ const FIELDS = [
 ]
 
 export default async function handler(req, res) {
+  countApi(req)
   try {
     const admin = await isAdmin(req)
 

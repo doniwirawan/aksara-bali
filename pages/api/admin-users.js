@@ -1,7 +1,11 @@
 import { query } from '../../utils/db'
 import { getUser } from '../../utils/auth'
+import { cleanName } from '../../utils/community'
+import { apiError } from '../../utils/errors'
+import { countApi } from '../../utils/apiUsage'
 
 export default async function handler(req, res) {
+  countApi(req)
   try {
     const user = await getUser(req)
     // An API key may list accounts; changing them takes a signed-in admin.
@@ -14,6 +18,14 @@ export default async function handler(req, res) {
           (SELECT COUNT(*) FROM quiz_results q WHERE q.user_id = u.id) AS quizzes,
           (SELECT COUNT(*) FROM writing_checks w WHERE w.user_id = u.id) AS writings
         FROM users u ORDER BY created_at DESC LIMIT 1000`))
+    }
+
+    // Sets or clears the public name.
+    if (req.method === 'PUT' && req.body?.id && 'displayName' in req.body) {
+      const name = cleanName(req.body.displayName)
+      if (name === undefined) return res.status(400).json(apiError('badName'))
+      await query('UPDATE users SET display_name = ? WHERE id = ?', [name, String(req.body.id)])
+      return res.status(200).json({ success: true })
     }
 
     // Grants or removes the maintainer role; either way the application is settled.
@@ -31,6 +43,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true })
     }
   } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') return res.status(409).json(apiError('nameTaken'))
     console.error('Admin users error:', err)
     return res.status(500).json({ error: 'Database error' })
   }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Forms } from '../ReviewQueue'
-import { Empty, Filters, Head2, day, has, useLoad } from './shared'
+import { Forms, seen } from '../ReviewQueue'
+import SuggestionForm from '../SuggestionForm'
+import { Dialog, Empty, Filters, Head2, day, has, useLoad } from './shared'
 
 const KIND = { add: 'Kata baru', edit: 'Suntingan', flag: 'Laporan', quiz: 'Kata kuis' }
 const STATUS = { accepted: ['Diterima', 'is-ok'], rejected: ['Ditolak', 'is-bad'], pending: ['Menunggu', 'is-warn'] }
@@ -10,14 +11,15 @@ export default function Suggestions({ report, send }) {
   const [status, setStatus] = useState('pending')
   const [search, setSearch] = useState('')
   const [deciding, setDeciding] = useState(null)
+  const [fixing, setFixing] = useState(null)
 
   const items = data || []
   const count = (s) => items.filter(i => i.status === s).length
   const shown = items.filter(i => i.status === status && has([i.indonesian, i.andap, i.singgih, i.sor, i.mider, i.contributor].filter(Boolean).join(' '), search))
-  const decide = async (item, next) => {
+  const decide = async (item, next, words) => {
     setDeciding(item.id)
     const done = { accepted: 'Usulan diterima.', rejected: 'Usulan ditolak.', pending: 'Keputusan dibatalkan. Usulan kembali menunggu.' }[next]
-    if (await send('/api/dictionary-suggestions', 'PUT', { id: item.id, status: next }, done)) await reload()
+    if (await send('/api/dictionary-suggestions', 'PUT', { id: item.id, status: next, ...words }, done)) { setFixing(null); await reload() }
     setDeciding(null)
   }
 
@@ -41,13 +43,19 @@ export default function Suggestions({ report, send }) {
               </div>
               <div className="adm-actions">
                 {i.status === 'pending' ? <>
-                  <button type="button" className="dash-button" disabled={deciding === i.id} onClick={() => decide(i, 'accepted')}>Terima</button>
+                  <button type="button" className="dash-button" disabled={deciding === i.id} onClick={() => decide(i, 'accepted', seen(i))}>Terima</button>
+                  {i.kind !== 'flag' && <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => setFixing(i)}>Perbaiki</button>}
                   <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => decide(i, 'rejected')}>Tolak</button>
                 </> : <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => decide(i, 'pending')}>Batalkan keputusan</button>}
               </div>
             </li>
           ))}
         </ul>
+      )}
+      {fixing && (
+        <Dialog title="Perbaiki usulan" onClose={() => setFixing(null)} wide>
+          <SuggestionForm item={fixing} locale="id" action="Simpan dan terima" onSave={(words) => decide(fixing, 'accepted', words)} onCancel={() => setFixing(null)} />
+        </Dialog>
       )}
     </>
   )

@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../utils/api'
 import { responseError } from '../utils/errors'
+import SuggestionForm from './SuggestionForm'
 import { convertLatinToBalinese } from '../utils/balineseConverter'
 
 const T = {
   id: {
-    title: 'Menunggu ditinjau', empty: 'Tidak ada usulan yang menunggu.', accept: 'Terima', reject: 'Tolak', undo: 'Urungkan',
+    title: 'Menunggu ditinjau', empty: 'Tidak ada usulan yang menunggu.', accept: 'Terima', reject: 'Tolak', fix: 'Perbaiki', fixed: 'Simpan dan terima', undo: 'Urungkan',
     before: 'Semula', own: 'Usulan Anda sendiri; pengelola lain yang meninjau.', by: 'oleh', anon: 'anonim',
     kind: { add: 'Kata baru', edit: 'Suntingan', flag: 'Laporan', quiz: 'Kata kuis' }, status: { accepted: 'Diterima', rejected: 'Ditolak' }, done: 'Keputusan terakhir',
   },
   en: {
-    title: 'Waiting for review', empty: 'Nothing is waiting for review.', accept: 'Accept', reject: 'Reject', undo: 'Undo',
+    title: 'Waiting for review', empty: 'Nothing is waiting for review.', accept: 'Accept', reject: 'Reject', fix: 'Correct', fixed: 'Save and accept', undo: 'Undo',
     before: 'Before', own: 'Your own suggestion; another maintainer reviews it.', by: 'by', anon: 'anonymous',
     kind: { add: 'New word', edit: 'Edit', flag: 'Report', quiz: 'Quiz word' }, status: { accepted: 'Accepted', rejected: 'Rejected' }, done: 'Latest decisions',
   },
@@ -25,10 +26,15 @@ export function Forms({ item }) {
     .map(([label, v]) => <span key={label} style={{ marginRight: 14 }}><span style={{ color: 'var(--mute)' }}>{label}:</span> <strong>{v}</strong></span>)
 }
 
+// Sent along when accepting, so what goes public is the text the reviewer saw, even
+// if its contributor changed it in the meantime.
+export const seen = ({ kind, indonesian, andap, singgih, sor, mider }) => (kind === 'flag' ? {} : { indonesian, andap, singgih, sor, mider })
+
 export default function ReviewQueue({ locale, isAdmin, onChange }) {
   const t = T[locale === 'en' ? 'en' : 'id']
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
+  const [fixing, setFixing] = useState(null)
 
   const load = useCallback(async () => {
     const res = await apiFetch('/api/dictionary-suggestions').catch(() => null)
@@ -37,12 +43,13 @@ export default function ReviewQueue({ locale, isAdmin, onChange }) {
   }, [locale])
   useEffect(() => { load() }, [load])
 
-  const decide = async (id, status) => {
+  const decide = async (id, status, words) => {
     setError('')
     const res = await apiFetch('/api/dictionary-suggestions', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }),
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status, ...words }),
     }).catch(() => null)
     if (!res?.ok) return setError(await responseError(res, locale))
+    setFixing(null)
     await load()
     onChange()
   }
@@ -62,10 +69,13 @@ export default function ReviewQueue({ locale, isAdmin, onChange }) {
       {item.kind === 'edit' && item.target && <div style={{ color: 'var(--mute)' }}>{t.before}: {JSON.parse(item.target).filter(Boolean).join(' / ')}</div>}
       {item.kind === 'flag' && item.reported_entry && <div style={{ color: 'var(--mute)' }}>{t.before}: {item.reported_entry}</div>}
       {item.note && <div style={{ fontStyle: 'italic' }}>{item.note}</div>}
-      {item.mine && !isAdmin ? <div style={{ color: 'var(--mute)' }}>{t.own}</div> : (
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+      {item.mine && !isAdmin ? <div style={{ color: 'var(--mute)' }}>{t.own}</div> : fixing === item.id ? (
+        <SuggestionForm item={item} locale={locale} action={t.fixed} onSave={(words) => decide(item.id, 'accepted', words)} onCancel={() => setFixing(null)} />
+      ) : (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {item.status === 'pending' ? <>
-            <button onClick={() => decide(item.id, 'accepted')} style={{ ...button, background: 'var(--ok)', borderColor: 'var(--ok)', color: '#fff' }}>{t.accept}</button>
+            <button onClick={() => decide(item.id, 'accepted', seen(item))} style={{ ...button, background: 'var(--ok)', borderColor: 'var(--ok)', color: '#fff' }}>{t.accept}</button>
+            {item.kind !== 'flag' && <button onClick={() => setFixing(item.id)} style={button}>{t.fix}</button>}
             <button onClick={() => decide(item.id, 'rejected')} style={button}>{t.reject}</button>
           </> : <button onClick={() => decide(item.id, 'pending')} style={button}>{t.undo}</button>}
         </div>
