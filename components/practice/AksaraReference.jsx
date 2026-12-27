@@ -26,8 +26,8 @@ const SECTIONS = [
     titleEn: 'Aksara Mahaprana', titleId: 'Aksara Mahaprana',
     subEn: 'Aspirated / Sanskrit consonants', subId: 'Konsonan aspirasi / Sanskerta',
     big: 34,
-    glyphs: [['ᬔ', 'kha'], ['ᬖ', 'gha'], ['ᬝ', 'tha'], ['ᬟ', 'dha'], ['ᬡ', 'ṇa'],
-      ['ᬧ', 'pha'], ['ᬪ', 'bha'], ['ᬰ', 'śa'], ['ᬱ', 'ṣa']],
+    glyphs: [['ᬔ', 'kha'], ['ᬖ', 'gha'], ['ᬣ', 'tha'], ['ᬥ', 'dha'], ['ᬡ', 'ṇa'],
+      ['ᬨ', 'pha'], ['ᬪ', 'bha'], ['ᬰ', 'śa'], ['ᬱ', 'ṣa']],
   },
   {
     titleEn: 'Aksara Suara', titleId: 'Aksara Suara',

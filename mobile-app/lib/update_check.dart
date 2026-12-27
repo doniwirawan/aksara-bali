@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Installed app version. Bump alongside `version:` in pubspec.yaml on release.
 /// Also shown in the About footer.
-const kAppVersion = '1.6.2';
+const kAppVersion = '1.6.3';
 
 /// True for builds distributed through Google Play. Play forbids an app from
 /// updating itself or installing APKs sourced from outside Play, so the updater

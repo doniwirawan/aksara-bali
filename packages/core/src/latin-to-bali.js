@@ -1,169 +1,97 @@
-// Latin -> Aksara Bali (Unicode U+1B00–U+1B7F).
+// Latin -> Aksara Bali (Unicode U+1B00–U+1B7F), following pasang aksara as described by
+// I Nyoman Suwija, Pasang Aksara Bali (2015), checked against lontar texts.
+// Keep in sync with mobile-app/lib/converter.dart; test/spelling.json covers both.
+import { FIXED_SPELLINGS } from './fixed-spellings.js'
 
-const balineseMapping = {
-  'ka': '\u1B13', 'kha': '\u1B14', 'ga': '\u1B15', 'gha': '\u1B16', 'nga': '\u1B17',
-  'ca': '\u1B18', 'cha': '\u1B19', 'ja': '\u1B1A', 'jha': '\u1B1B', 'nya': '\u1B1C',
-  'tha': '\u1B1D', 'thha': '\u1B1E', 'dha': '\u1B1F', 'dhha': '\u1B20', 'nna': '\u1B21',
-  'ta': '\u1B22', 'ttha': '\u1B23', 'da': '\u1B24', 'ddha': '\u1B25', 'na': '\u1B26',
-  'pa': '\u1B27', 'pha': '\u1B28', 'ba': '\u1B29', 'bha': '\u1B2A', 'ma': '\u1B2B',
-  'ya': '\u1B2C', 'ra': '\u1B2D', 'la': '\u1B2E',
-  'wa': '\u1B2F', 'va': '\u1B2F',
-  'sha': '\u1B30', 'ssa': '\u1B31', 'sa': '\u1B32', 'ha': '\u1B33',
+const ADEG = '᭄'
+const CONSONANTS = {
+  k: 'ᬓ', kh: 'ᬔ', g: 'ᬕ', gh: 'ᬖ', ng: 'ᬗ', c: 'ᬘ', ch: 'ᬙ', j: 'ᬚ', jh: 'ᬛ', ny: 'ᬜ',
+  ṭ: 'ᬝ', ṭh: 'ᬞ', ḍ: 'ᬟ', ḍh: 'ᬠ', ṇ: 'ᬡ', t: 'ᬢ', th: 'ᬣ', d: 'ᬤ', dh: 'ᬥ', n: 'ᬦ',
+  p: 'ᬧ', ph: 'ᬨ', b: 'ᬩ', bh: 'ᬪ', m: 'ᬫ', y: 'ᬬ', r: 'ᬭ', l: 'ᬮ', w: 'ᬯ', ś: 'ᬰ', ṣ: 'ᬱ', s: 'ᬲ', h: 'ᬳ',
+}
+// x is pepet, the convention Balinese typing tools have used for years.
+const VOWELS = { a: 'ᬅ', ā: 'ᬆ', i: 'ᬇ', ī: 'ᬈ', u: 'ᬉ', ū: 'ᬊ', e: 'ᬏ', o: 'ᬑ', x: 'ᬅᭂ' }
+const SIGNS = { a: '', ā: 'ᬵ', i: 'ᬶ', ī: 'ᬷ', u: 'ᬸ', ū: 'ᬹ', e: 'ᬾ', o: 'ᭀ', x: 'ᭂ' }
+const OTHER = { ' ': '\u200B', '.': '᭟', ',': '᭞', ...Object.fromEntries([...'᭐᭑᭒᭓᭔᭕᭖᭗᭘᭙'].map((d, i) => [i, d])) }
+// The everyday letter for each swalalita letter.
+const PLAIN = { kh: 'k', gh: 'g', ch: 'c', jh: 'j', ṭ: 't', ṭh: 't', ḍ: 'd', ḍh: 'd', ṇ: 'n', th: 't', dh: 'd', ph: 'p', bh: 'b', ś: 's', ṣ: 's' }
 
-  'a': '\u1B05', 'i': '\u1B07', 'u': '\u1B09', 'e': '\u1B0F', 'o': '\u1B11',
-  'aa': '\u1B05\u1B35', 'ii': '\u1B07\u1B37', 'uu': '\u1B09\u1B39',
+/** Other ways to type a sound, rewritten to the one the tables above use. */
+export const LATIN_DIACRITICS = {
+  é: 'e', è: 'e', ê: 'e', ě: 'x', ĕ: 'x', ö: 'x', â: 'ā', î: 'ī', û: 'ū',
+  ṛ: 'rx', ṝ: 'rx', ñ: 'ny', ṅ: 'ng', ṁ: 'ng', ṃ: 'ng', ḥ: 'h', ç: 'ś', v: 'w', f: 'p',
+}
+const swap = (s, table) => s.replace(/./gu, (c) => table[c] ?? c)
+export const normalizeDiacritics = (text) => swap(text.normalize('NFC'), LATIN_DIACRITICS)
+  .replace(/^aa/, 'ā').replace(/^ii/, 'ī').replace(/^uu/, 'ū')
+  .replace(/nna/g, 'ṇa').replace(/ssa/g, 'ṣa').replace(/thh/g, 'ṭh').replace(/dhh/g, 'ḍh').replace(/sh/g, 'ś')
 
-  'aa_mark': '\u1B35', 'i_mark': '\u1B36', 'ii_mark': '\u1B37',
-  'u_mark': '\u1B38', 'uu_mark': '\u1B39', 'e_mark': '\u1B3E', 'o_mark': '\u1B40',
-  'ai_mark': '\u1B3F', 'au_mark': '\u1B41', 're_mark': '\u1B42',
-  'x_mark': '\u1B42',            // pepet, typed as "x"
-  'x': '\u1B05\u1B42',           // word-initial pepet rides an independent a
+const isVowel = (t) => t in VOWELS
+const isConsonant = (t) => t in CONSONANTS
+// First letters of the halves of a doubled word: cangcang, and with a nasal nyangcang.
+const NASAL = { c: 'ny', s: 'ny', t: 'n', k: 'ng', p: 'm', b: 'm' }
 
-  'ng': '\u1B02',
-  'r_sound': '\u1B03',
-  'h_sound': '\u1B04',
-  'virama': '\u1B44',
-  'om': '\u1B00',
+function spell(word, plain) {
+  let tokens = normalizeDiacritics(word).match(/ng|ny|[kgcjṭḍtdpb]h|./gu) || []
+  if (plain) tokens = tokens.map(t => PLAIN[t] || t)
+  let out = ''
 
-  '0': '\u1B50', '1': '\u1B51', '2': '\u1B52', '3': '\u1B53', '4': '\u1B54',
-  '5': '\u1B55', '6': '\u1B56', '7': '\u1B57', '8': '\u1B58', '9': '\u1B59',
+  tokens.forEach((t, i) => {
+    const before = tokens[i - 1], next = tokens[i + 1], after = tokens[i + 2]
+    if (isVowel(t)) {
+      if (!isConsonant(before)) out += VOWELS[t]
+      else if (t !== 'x' || !'rl'.includes(before)) out += SIGNS[t]
+      return
+    }
+    if (!isConsonant(t)) { out += t; return }
 
-  'dot': '\u1B5F', 'comma': '\u1B5E', 'space': '\u200B',
-  'cecek': '\u1B34', 'bisah': '\u1B01',
+    // Pepet with r and l has its own letters: ra repa, la lenga; below another letter guwung macelek.
+    if (next === 'x' && (t === 'r' || t === 'l')) {
+      const below = out.endsWith(ADEG)
+      if (t === 'r') out = below ? out.slice(0, -1) + 'ᬺ' : out + 'ᬋ'
+      else out += below ? 'ᬮᭂ' : 'ᬍ'
+      return
+    }
+
+    // Finals (tengenan): after a vowel, with no vowel of their own.
+    if (isVowel(before) && !isVowel(next)) {
+      const last = next === undefined
+      const [head, twin] = [tokens[i - 2], next]
+      const doubled = tokens[i + 2] === before && tokens[i + 3] === t && (twin === head || (head && NASAL[twin] === head))
+      if (t === 'r') { out += 'ᬃ'; return }
+      if (t === 'h' && (last || doubled)) { out += 'ᬄ'; return }
+      if (t === 'ng') {
+        // Inside a word nga stays a letter, unless three letters would stack: angklung.
+        const stacks = isConsonant(after) && !('kg'.includes(next) && 'ryw'.includes(after))
+        if (last || doubled || stacks || !isConsonant(next)) { out += 'ᬂ'; return }
+      }
+    }
+
+    let letter = CONSONANTS[t]
+    if (t === 'n' && ['c', 'ch', 'j', 'jh'].includes(next)) letter = 'ᬜ' // kancing
+    if (t === 'n' && before === 'r' && out.endsWith('ᬃ') && !plain) letter = 'ᬡ' // na rambat: warna
+    out += letter + (isVowel(next) ? '' : ADEG)
+  })
+  return out
 }
 
-// "x" is the pepet vowel, following the convention Balinese typing tools have
-// used for years — so it counts as a vowel here and not as a consonant.
-const isVowel = (char) => ['a', 'i', 'u', 'e', 'o', 'x'].includes(char?.toLowerCase())
-const isConsonant = (char) => 'bcdfghjklmnpqrstvwyz'.includes(char?.toLowerCase())
-const isPunctuation = (char) => '.,!?;:()[]{}"\'-'.includes(char)
-const normalizeConsonant = (char) => {
-  const c = char?.toLowerCase()
-  if (c === 'v') return 'w'   // V = W in Balinese tradition
-  if (c === 'f') return 'p'   // no /f/ in Balinese; nearest sound is /p/
-  return c
+const fixed = (word) => {
+  const key = swap(word.normalize('NFC').replace(/sh/g, 's'), { é: 'e', è: 'e', ê: 'e', ě: 'e', ĕ: 'e', v: 'w' })
+  return Object.hasOwn(FIXED_SPELLINGS, key) ? FIXED_SPELLINGS[key] : null
 }
 
-// Latin diacritics (from the ā ī ū ě ṇ … input helpers) normalized to the plain
-// sequences the mapping understands. Keep in sync with the mobile app's converter.
-const LATIN_DIACRITICS = {
-  'ā': 'aa', 'â': 'aa', 'ī': 'ii', 'î': 'ii', 'ū': 'uu', 'û': 'uu',
-  'é': 'e', 'è': 'e', 'ě': 'x', 'ĕ': 'x', 'ö': 'x',
-  'ṛ': 're', 'ṝ': 're', 'ṇ': 'nna', 'ṅ': 'ng', 'ñ': 'nya',
-  'ś': 'sa', 'ṣ': 'sa', 'ṭ': 'ta', 'ḍ': 'da', 'ḥ': 'h', 'ṁ': 'ng', 'ṃ': 'ng',
+function convertWord(word, plain) {
+  const whole = !plain && fixed(word)
+  if (whole) return whole
+  // The endings -né and -nyané leave the word before them as it is: umahné keeps bisah.
+  const [, stem, ending] = word.match(/^(.+?)(ny?an[eé]|n[eé])$/u) || []
+  if (stem && ((!plain && fixed(stem)) || /[aiueoxāīūéèěĕ](h|ng|r)$/u.test(stem))) return convertWord(stem, plain) + spell(ending, plain)
+  return spell(word, plain)
 }
 
-function normalizeDiacritics(s) {
-  let r = s
-  for (const [k, v] of Object.entries(LATIN_DIACRITICS)) r = r.split(k).join(v)
-  return r
-}
-
-export function convertLatinToBalinese(text) {
+/** Latin -> Aksara Bali. With { plain: true }, everyday letters only: no swalalita, no fixed spellings. */
+export function convertLatinToBalinese(text, { plain = false } = {}) {
   if (!text) return ''
-
-  let result = ''
-  let i = 0
-  const normalizedText = normalizeDiacritics(text.toLowerCase().trim())
-
-  while (i < normalizedText.length) {
-    let matched = false
-    const currentChar = normalizedText[i]
-
-    if (currentChar === ' ') { result += '\u200B'; i++; continue }
-    if (currentChar === '.') { result += balineseMapping['dot'] || '.'; i++; continue }
-    if (currentChar === ',') { result += balineseMapping['comma'] || ','; i++; continue }
-    if (/[0-9]/.test(currentChar)) { result += balineseMapping[currentChar] || currentChar; i++; continue }
-
-    let lookAhead = ''
-    const maxLookAhead = Math.min(4, normalizedText.length - i)
-
-    for (let j = 0; j < maxLookAhead; j++) {
-      lookAhead += normalizedText[i + j]
-      let syllableFound = false
-
-      for (let len = Math.min(4, lookAhead.length); len >= 1; len--) {
-        const substr = lookAhead.substring(0, len)
-
-        if (len === 4 && ['thha', 'dhha', 'ttha', 'ddha'].includes(substr)) {
-          result += balineseMapping[substr] || substr
-          i += len; matched = true; syllableFound = true; break
-        }
-
-        if (len === 3 && ['nga', 'nya', 'nna', 'kha', 'gha', 'cha', 'jha', 'tha', 'dha', 'pha', 'bha', 'sha', 'ssa'].includes(substr)) {
-          result += balineseMapping[substr] || substr
-          i += len; matched = true; syllableFound = true; break
-        }
-
-        // "ng" + vowel is the letter NGA carrying a vowel, not a cecek. The
-        // look-ahead grows one character at a time, so without this the 2-char
-        // "ng" branch below would win before "nga" is ever reachable and
-        // "bunga" would come out as cecek + a stray latin "a".
-        if (len === 2 && substr === 'ng' && isVowel(normalizedText[i + 2])) {
-          const v = normalizedText[i + 2]
-          result += balineseMapping['nga'] + (v === 'a' ? '' : balineseMapping[v + '_mark'])
-          i += 3; matched = true; syllableFound = true; break
-        }
-
-        if (len === 2 && substr === 'ng') {
-          result += balineseMapping['ng']
-          i += len; matched = true; syllableFound = true; break
-        }
-
-        if (len === 2 && ['aa', 'ii', 'uu'].includes(substr)) {
-          if (i === 0 || normalizedText[i - 1] === ' ' || !isConsonant(normalizedText[i - 1])) {
-            result += balineseMapping[substr]
-          } else {
-            result += balineseMapping[substr.charAt(0) + '_mark']
-          }
-          i += len; matched = true; syllableFound = true; break
-        }
-
-        if (len === 2 && isConsonant(substr[0]) && isVowel(substr[1])) {
-          const nc = normalizeConsonant(substr[0])
-          const cWithA = nc + 'a'
-          const base = balineseMapping[cWithA]
-          if (base) {
-            result += substr[1] === 'a' ? base : base + balineseMapping[substr[1] + '_mark']
-            i += len; matched = true; syllableFound = true; break
-          }
-        }
-      }
-
-      if (syllableFound) break
-    }
-
-    if (!matched) {
-      if (isVowel(currentChar)) {
-        const prev = i > 0 ? normalizedText[i - 1] : null
-        if (!prev || prev === ' ' || !isConsonant(prev)) {
-          result += balineseMapping[currentChar] || currentChar
-        } else {
-          result += balineseMapping[currentChar + '_mark'] || currentChar
-        }
-        i++; continue
-      }
-
-      if (isConsonant(currentChar)) {
-        const nextChar = i + 1 < normalizedText.length ? normalizedText[i + 1] : null
-        const nc = normalizeConsonant(currentChar)
-        const base = balineseMapping[nc + 'a']
-        if (base) {
-          const needsVirama = !nextChar || nextChar === ' ' || isPunctuation(nextChar) ||
-            /[0-9]/.test(nextChar) || isConsonant(nextChar) || !isVowel(nextChar)
-          result += base + (needsVirama ? balineseMapping['virama'] : '')
-        } else {
-          result += currentChar
-        }
-        i++; continue
-      }
-
-      result += currentChar
-      i++
-    }
-  }
-
-  return result
+  return text.normalize('NFC').toLowerCase().trim()
+    .replace(/[\p{Script=Latin}\p{M}]+|[ .,0-9]/gu, (part) => OTHER[part] ?? convertWord(part, plain))
 }
-
-export { balineseMapping, LATIN_DIACRITICS, normalizeDiacritics }

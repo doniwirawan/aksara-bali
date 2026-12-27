@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import dynamic from 'next/dynamic'
-import { convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
+import { convertBalineseToLatin, convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
 import { Check, ArrowLeft, Lock, BookOpen, Keyboard, Trophy, RotateCcw, CheckCircle, XCircle, Volume2, VolumeX, PenLine } from 'lucide-react'
 import BalineseKeyboard from './BalineseKeyboard'
 import QuizWordForm from './QuizWordForm'
@@ -196,7 +196,9 @@ export default function QuizMode({ darkMode, locale }) {
 
   const checkTyping = () => {
     if (checked) return
-    const ok = norm(input) === norm(convertLatinToBalinese(queue[idx].latin))
+    // Another spelling that reads the same is right too; texts also vary, as in desa.
+    const reading = (s) => convertBalineseToLatin(norm(s))
+    const ok = reading(input) === reading(convertLatinToBalinese(queue[idx].latin))
     setChecked(true); setLastCorrect(ok)
     if (ok) { setCorrect(c => c + 1); playCorrect() } else playWrong()
   }

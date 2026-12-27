@@ -45,11 +45,11 @@ const FAQ_DATA = [
     questions: [
       {
         q: 'Bagaimana cara mengkonversi teks Latin ke aksara Bali?',
-        a: 'Ketik teks dalam aksara Latin di kolom kiri konverter. Konversi terjadi secara real-time — hasil aksara Bali langsung muncul di kolom kanan. Alat ini mendukung deteksi otomatis kata-kata Sansekerta dan menerapkan aksara murda yang sesuai.',
+        a: 'Ketik teks dalam aksara Latin di kolom kiri konverter. Konversi terjadi secara real-time — hasil aksara Bali langsung muncul di kolom kanan. Hasilnya mengikuti pasang aksara, dan kata serapan Sansekerta yang sudah ada di daftar kami ditulis dengan ejaan tetapnya.',
       },
       {
         q: 'Apakah konverter mendukung bahasa Sansekerta?',
-        a: 'Ya. Konverter memiliki database lebih dari 100 kata Sansekerta umum yang digunakan dalam konteks Hindu Bali (nama dewa, konsep filosofi, kitab suci, dll.). Kata-kata Sansekerta secara otomatis dideteksi dan ditulis dengan aksara murda yang tepat.',
+        a: 'Sebagian. Kata serapan Sansekerta dan Kawi punya ejaan tetap (pasang pageh) yang tidak terlihat dari huruf Latinnya. Kata yang umum seperti desa (ᬤᬾᬰ), dharma (ᬥᬃᬫ), dan wisnu (ᬯᬶᬱ᭄ᬡᬸ) sudah ada di daftar kami. Untuk kata lain, ketik huruf aslinya, misalnya ś, ṣ, ṭ, ḍ, ṇ, ā, dan tanyakan kepada guru atau penutur asli. Kalau hasilnya salah, gunakan tombol laporkan di bawah konverter.',
       },
       {
         q: 'Apa itu ekuivalensi V=W dalam aksara Bali?',
@@ -145,7 +145,7 @@ const FAQ_DATA_EN = [
     category: 'Using the Converter',
     questions: [
       { q: 'How do I convert Latin text to Balinese script?', a: 'Type text in Latin characters in the input box on the main page. The conversion to Balinese script happens automatically in real time. Use standard Indonesian spelling — the converter handles Sanskrit words and the V=W equivalency automatically.' },
-      { q: 'Does the converter support Sanskrit?', a: 'Yes. The converter has a database of common Sanskrit words and automatically uses murda (capital) forms for Sanskrit letters where appropriate. It also handles retroflex consonants (ṭ, ḍ, ṇ, etc.) that occur in Sanskrit loanwords in Balinese.' },
+      { q: 'Does the converter support Sanskrit?', a: 'Partly. Words from Sanskrit and Kawi have a fixed spelling (pasang pageh) that Latin letters do not show. Common ones such as desa (ᬤᬾᬰ), dharma (ᬥᬃᬫ) and wisnu (ᬯᬶᬱ᭄ᬡᬸ) are in our list. For other words, type the original letters, such as ś, ṣ, ṭ, ḍ, ṇ and ā, and ask a teacher or native speaker. If a result is wrong, use the report button under the converter.' },
       { q: 'What is V=W equivalency in Balinese script?', a: 'In Balinese script tradition, the letters V and W are considered equivalent. The Latin letter "v" is converted to the Balinese "wa" (ᬯ). This means words like "veda" and "weda" produce the same Balinese output. You can toggle this behaviour in the converter settings.' },
       { q: 'Can the converter be used offline?', a: 'Yes. This converter is a Progressive Web App (PWA). After your first visit, the core conversion function works offline. Install it on your home screen for the best experience — it works like a native app without needing an internet connection.' },
       { q: 'How do I save the conversion result?', a: 'Click the Copy button to copy the Balinese script text to your clipboard. You can then paste it into any application that supports the Noto Sans Balinese font. You can also take a screenshot of the result.' },

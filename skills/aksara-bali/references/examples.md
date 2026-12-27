@@ -8,7 +8,7 @@ The answers below are real, shortened to what matters. Always ask the API again:
 
 A name keeps its letters, so convert it as it is: `convert_to_balinese("Wayan Sudarma")`.
 
-Answer with the script, ᬯᬬᬦ᭄​ᬲᬸᬤᬭ᭄ᬫ, and the reading "Wayan Sudarma". Mention that the r before m is traditionally written with surang (see `script.md`). There is no meaning or speech level to give for a name.
+Answer with the script, ᬯᬬᬦ᭄​ᬲᬸᬤᬃᬫ, and the reading "Wayan Sudarma". Many names come from Sanskrit and the family may use the older spelling, here ᬥ for d (see `script.md`), so ask when it is for a sign or print. There is no meaning or speech level to give for a name.
 
 ## One word, and who it is about
 
@@ -18,7 +18,7 @@ Answer with the script, ᬯᬬᬦ᭄​ᬲᬸᬤᬭ᭄ᬫ, and the reading "Waya
 
 | Level | Latin | Script |
 |---|---|---|
-| andap | madaar | ᬫᬤᬅᬭ᭄ |
+| andap | madaar | ᬫᬤᬅᬃ |
 | alus singgih | marayunan | ᬫᬭᬬᬸᬦᬦ᭄ |
 | alus sor | ngajeng | ᬗᬚᬾᬂ |
 

@@ -12,7 +12,7 @@ App facts (keep these consistent everywhere):
 |---|---|
 | App name | Aksara Bali Converter |
 | Package | `xyz.doniwirawan.aksara_bali_mobile` |
-| Version | 1.6.2 (versionCode 12) |
+| Version | 1.6.3 (versionCode 13) |
 | Website | https://aksarabali.org |
 | Privacy policy | https://aksarabali.org/privacy/ |
 | Data collected | None — app is fully offline, no accounts |

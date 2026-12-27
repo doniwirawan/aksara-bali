@@ -173,7 +173,7 @@ Mulailah dengan kata-kata sederhana 2–3 suku kata:
 
 Ketika dua konsonan bertemu tanpa vokal di antaranya, konsonan kedua dituliskan dalam bentuk khusus yang disebut **gantungan** (digantungkan di bawah konsonan pertama). Ini adalah aspek aksara Bali yang paling rumit dan membutuhkan latihan ekstra.
 
-Contoh: **surya** (ᬲᬸᬭ᭄ᬬ) — "r" dalam gugus "rya" ditulis menggunakan adeg-adeg.
+Contoh: **candra** (ᬘᬦ᭄ᬤ᭄ᬭ), dengan "da" dan "ra" digantungkan di bawah "na". Pengecualiannya "r" di akhir suku kata, yang ditulis dengan **surang** di atas huruf: **surya** (ᬲᬹᬃᬬ).
 
 ## Langkah 6: Tambahkan Aksara Murda (untuk Sansekerta)
 
@@ -228,7 +228,7 @@ Konsonan retroflex ini ditulis dengan karakter berbeda:
 - ḍha (ᬠ) vs. dha (ᬤ)
 - ṇa (ᬡ) vs. na (ᬦ)
 
-Ketika menulis kata-kata Sansekerta seperti *dharma* (ᬥᬭ᭄ᬫ) atau *Krishna* (ᬓᬺᬱ᭄ᬡ), aksara murda digunakan untuk menjaga keakuratan fonologis.
+Ketika menulis kata-kata Sansekerta seperti *dharma* (ᬥᬃᬫ) atau *Krishna* (ᬓᬺᬱ᭄ᬡ), aksara murda digunakan untuk menjaga keakuratan fonologis.
 
 ## Kosakata Sansekerta dalam Budaya Bali
 

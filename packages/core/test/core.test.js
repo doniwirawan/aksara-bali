@@ -54,3 +54,12 @@ test('reads finals, pepet and syllabic letters', async () => {
   assert.equal(read('ᬩᭂᬮᬶ'), 'beli')
   assert.equal(read('ᬒᬁ'), 'ong')
 })
+
+test('spells the example words of Pasang Aksara Bali as the book does', () => {
+  const words = JSON.parse(readFileSync(new URL('./spelling.json', import.meta.url), 'utf8'))
+  for (const [latin, bali] of Object.entries(words)) assert.equal(toBali(latin), bali, latin)
+})
+
+test('plain mode leaves out the Sanskrit letters', () => {
+  assert.equal(toBali('dharma desa', { plain: true }), 'ᬤᬃᬫ\u200Bᬤᬾᬲ')
+})

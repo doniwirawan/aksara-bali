@@ -14,14 +14,16 @@ class BalineseKeyboard extends StatelessWidget {
   static const _cons = [
     'ᬳ', 'ᬦ', 'ᬘ', 'ᬭ', 'ᬓ', 'ᬤ', 'ᬢ', 'ᬲ', 'ᬯ',
     'ᬮ', 'ᬫ', 'ᬕ', 'ᬩ', 'ᬗ', 'ᬧ', 'ᬚ', 'ᬬ', 'ᬜ',
-    'ᬔ', 'ᬖ', 'ᬪ', 'ᬝ', 'ᬟ',
+    // Swalalita: letters for words from Sanskrit and Kawi
+    'ᬡ', 'ᬝ', 'ᬞ', 'ᬣ', 'ᬔ', 'ᬖ', 'ᬙ', 'ᬛ', 'ᬟ', 'ᬠ', 'ᬥ', 'ᬨ', 'ᬪ', 'ᬰ', 'ᬱ',
   ];
   // Independent vowels
-  static const _vowels = ['ᬅ', 'ᬇ', 'ᬉ', 'ᬏ', 'ᬑ'];
+  static const _vowels = ['ᬅ', 'ᬆ', 'ᬇ', 'ᬈ', 'ᬉ', 'ᬊ', 'ᬏ', 'ᬑ', 'ᬋ', 'ᬍ'];
   // Pangangge (vowel marks) + adeg-adeg + cecek/bisah, shown on a dotted circle
   static const _marks = [
     ['◌ᬶ', 'ᬶ'], ['◌ᬸ', 'ᬸ'], ['◌ᬾ', 'ᬾ'], ['◌ᭀ', 'ᭀ'], ['◌ᬵ', 'ᬵ'],
-    ['◌᭄', '᭄'], ['◌ᬂ', 'ᬂ'], ['◌ᬄ', 'ᬄ'],
+    ['◌ᬷ', 'ᬷ'], ['◌ᬹ', 'ᬹ'], ['◌ᭂ', 'ᭂ'], ['◌ᬺ', 'ᬺ'],
+    ['◌᭄', '᭄'], ['◌ᬂ', 'ᬂ'], ['◌ᬄ', 'ᬄ'], ['◌ᬃ', 'ᬃ'],
   ];
 
   void _insert(String glyph) {

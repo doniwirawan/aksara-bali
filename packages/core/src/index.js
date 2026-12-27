@@ -1,9 +1,9 @@
 export {
   convertLatinToBalinese,
-  balineseMapping,
   LATIN_DIACRITICS,
   normalizeDiacritics,
 } from './latin-to-bali.js'
+export { FIXED_SPELLINGS } from './fixed-spellings.js'
 export { convertBalineseToLatin } from './bali-to-latin.js'
 export { QUIZ_WORDS } from './quiz-words.js'
 export { BALINESE_KEYBOARD } from './keyboard.js'

@@ -2,6 +2,7 @@
 // Run after editing utils/aksaraChart.js, then run zip-skill.py:  node scripts/skill-reference.mjs
 import { writeFileSync } from 'node:fs'
 import * as C from '../utils/aksaraChart.js'
+import { FIXED_SPELLINGS } from '../packages/core/src/index.js'
 
 const t = C.CHART_TEXT.en
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${head.map((_, i) => r[i] ?? '').join(' | ')} |`)].join('\n')
@@ -12,46 +13,35 @@ writeFileSync(new URL('../skills/aksara-bali/references/script.md', import.meta.
 
 Generated from https://aksarabali.org/aksara/. Condensed from the "Aksara Bali" article on Indonesian Wikipedia (${C.WIKI}), CC BY-SA 4.0.
 
-Use this to explain, teach and proofread. To write text, use the converter, then check the result against the next section.
+Use this to explain, teach and proofread. To write text, use the converter, then read the next two sections.
 
-## Where the converter differs from the rules
+## Spelling rules the converter follows
 
-The converter's output reads back correctly, but it does not apply every traditional spelling:
-
-| Case | Converter | Traditional | Example |
-|---|---|---|---|
-| h at the end of a word | ᬳ᭄ | bisah ᬄ | umah: ᬉᬫᬳ᭄, traditionally ᬉᬫᬄ |
-| r at the end of any syllable | ᬭ᭄ | surang ᬃ | karma: ᬓᬭ᭄ᬫ, traditionally ᬓᬃᬫ |
-| ng inside a word, before a different consonant | cecek ᬂ | ᬗ᭄ with a gantungan | tanggal: ᬢᬂᬕᬮ᭄, traditionally ᬢᬗ᭄ᬕᬮ᭄ |
-| n before c or j | ᬦ᭄ | ᬜ᭄ | kancing: ᬓᬦ᭄ᬘᬶᬂ, traditionally ᬓᬜ᭄ᬘᬶᬂ |
-| n after r in a root word | ᬦ | na rambat ᬡ | warna: ᬯᬭ᭄ᬦ, traditionally ᬯᬃᬡ |
-| Spaces | invisible zero-width space | none | |
-
-Do not apply these blindly:
-
-- **h inside a word stays ᬳ** and takes a gantungan: brahmana, cahya, wahyu. Only a word made of two like syllables has bisah twice: cahcah.
-- **ng stays cecek** at the end of a word (kacang), in both halves of a word made of two like syllables (cangcang), and where three stacked letters would result (angklung).
-
-## Words from Sanskrit and Kawi
-
-Their spelling is fixed word by word (*pasang pageh*) and cannot be worked out from modern Latin letters, which leave the difference out. The converter writes the plain letters. Known cases:
-
-| Word | Traditional | What differs |
+| Case | Written as | Example |
 |---|---|---|
-| desa | ᬤᬾᬰ | ś |
-| dharma | ᬥᬃᬫ | dh |
-| artha | ᬅᬃᬣ | th |
-| siwa | ᬰᬶᬯ | ś |
-| wisnu | ᬯᬶᬱ᭄ᬡᬸ | ṣ and ṇ |
-| buda (Buddha) | ᬩᬸᬤ᭄ᬥ | doubled; the book writes ᬩᬸᬤ᭄ᬤ |
-| utara (north) | ᬉᬢ᭄ᬢᬭ | doubled t |
-| segara, negara | first syllable without pepet | written sagara, nagara |
+| h at the end of a word | bisah ᬄ | umah: ᬉᬫᬄ |
+| h inside a word, before a consonant | ᬳ with a gantungan | cihna: ᬘᬶᬳ᭄ᬦ |
+| r at the end of any syllable | surang ᬃ | karma: ᬓᬃᬫ |
+| ng at the end of a word | cecek ᬂ | kacang: ᬓᬘᬂ |
+| ng inside a word, before a consonant | ᬗ with a gantungan | tanggal: ᬢᬗ᭄ᬕᬮ᭄ |
+| ng where three letters would stack | cecek ᬂ | angklung: ᬅᬂᬓ᭄ᬮᬸᬂ |
+| h or ng in both halves of a doubled word | bisah or cecek twice | cahcah: ᬘᬄᬘᬄ, cangcang: ᬘᬂᬘᬂ |
+| before the endings -né and -nyané | as at the end of a word | umahné: ᬉᬫᬄᬦᬾ |
+| n before c or j | ᬜ | kancing: ᬓᬜ᭄ᬘᬶᬂ |
+| n after r | na rambat ᬡ | warna: ᬯᬃᬡ |
 
-Do not guess a Sanskrit spelling that is not listed. Say that it needs checking. Manuscripts also vary: desa is found with ᬰ and with ᬲ.
+## What to check by hand
 
-Rules from I Nyoman Suwija, *Pasang Aksara Bali* (2015, http://repo.mahadewa.ac.id/id/eprint/890/), compared with 709 manuscript pages on Balinese Wikisource.
+- **Words from Sanskrit and Kawi** have a spelling fixed word by word (*pasang pageh*), which modern Latin letters do not show. The converter knows only the words listed below. Others come out in plain letters: do not guess, say that the spelling needs checking. If the scholarly Latin form is known, convert that instead: ś ṣ ṭ ḍ ṇ ā ī ū and kh gh th dh ph bh are written exactly.
+- **e** is always taling (é). For pepet, the e of *lemah*, type x or ě: \`lxmah\` gives ᬍᬫᬄ.
+- **ia and ua** are often written with ya and wa, as in titiang ᬢᬶᬢ᭄ᬬᬂ. The converter writes a separate vowel.
+- **Spaces** become an invisible zero-width space. Traditional text has none.
 
-When one of these occurs in text for a sign, a tattoo, print or a ceremony, tell the user, show both forms, and have someone who writes Balinese script confirm it.
+For a sign, a tattoo, print or a ceremony, tell the user this and have someone who writes Balinese script confirm the text.
+
+Words with a fixed spelling: ${Object.entries(FIXED_SPELLINGS).map(([k, v]) => `${k} ${v}`).join(', ')}.
+
+Manuscripts vary: desa is found with ᬰ and with ᬲ. Rules from I Nyoman Suwija, *Pasang Aksara Bali* (2015, http://repo.mahadewa.ac.id/id/eprint/890/), compared with 709 manuscript pages on Balinese Wikisource.
 
 ${section('wresastra', table(letters, C.WRESASTRA))}
 ${section('swalalita', table(letters, C.SWALALITA))}

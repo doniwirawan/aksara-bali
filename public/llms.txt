@@ -23,7 +23,7 @@ for free, without an account, entirely in the browser.
 Important distinction: the tool performs **transliteration** (changing the writing system
 while keeping the sound), not **translation** (changing meaning between languages). Typing
 "thank you" yields the English sounds written in Balinese characters; the Balinese phrase
-is "matur suksma" (ᬫᬢᬸᬭ᭄ ᬲᬸᬓ᭄ᬲ᭄ᬫ).
+is "matur suksma" (ᬫᬢᬸᬃ ᬲᬸᬓ᭄ᬲ᭄ᬫ).
 
 ## Pages
 
@@ -132,7 +132,7 @@ extra care.
 ## Key Features
 
 - Real-time Latin to Balinese Unicode script (U+1B00–U+1B7F) conversion
-- Sanskrit word recognition (100+ common words) with automatic murda (retroflex) forms
+- Traditional spelling (pasang aksara): bisah, surang, cecek and nga by position, plus a sourced list of common Sanskrit and Kawi words with fixed spelling
 - V=W phonological equivalency support
 - Interactive quiz with easy/medium/hard difficulty levels
 - Hand gesture drawing recognition using MediaPipe (webcam-based)

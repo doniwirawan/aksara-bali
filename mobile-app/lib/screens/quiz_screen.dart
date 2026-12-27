@@ -137,7 +137,9 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _check() {
     if (_checked) return;
-    final ok = _norm(_typeController.text) == _norm(latinToBalinese(_queue[_index]['latin'] ?? ''));
+    // Another spelling that reads the same is right too; texts also vary, as in desa.
+    String reading(String s) => balineseToLatin(_norm(s));
+    final ok = reading(_typeController.text) == reading(latinToBalinese(_queue[_index]['latin'] ?? ''));
     setState(() { _checked = true; _lastCorrect = ok; _praiseIdx = _rng.nextInt(5); if (ok) _correct++; });
     ok ? Sfx.instance.correct() : Sfx.instance.wrong();
   }

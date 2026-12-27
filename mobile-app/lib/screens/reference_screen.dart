@@ -27,8 +27,8 @@ const _sections = [
   ]),
   _Section('Aksara Mahaprana', 'Aksara Mahaprana', 'Aspirated / Sanskrit consonants',
       'Konsonan aspirasi / Sanskerta', [
-    _Glyph('ᬔ', 'kha'), _Glyph('ᬖ', 'gha'), _Glyph('ᬝ', 'tha'), _Glyph('ᬟ', 'dha'),
-    _Glyph('ᬡ', 'ṇa'), _Glyph('ᬧ', 'pha'), _Glyph('ᬪ', 'bha'), _Glyph('ᬰ', 'śa'),
+    _Glyph('ᬔ', 'kha'), _Glyph('ᬖ', 'gha'), _Glyph('ᬣ', 'tha'), _Glyph('ᬥ', 'dha'),
+    _Glyph('ᬡ', 'ṇa'), _Glyph('ᬨ', 'pha'), _Glyph('ᬪ', 'bha'), _Glyph('ᬰ', 'śa'),
     _Glyph('ᬱ', 'ṣa'),
   ]),
   _Section('Aksara Suara', 'Aksara Suara', 'Independent vowels', 'Huruf vokal mandiri', [
