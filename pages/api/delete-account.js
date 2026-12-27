@@ -1,6 +1,6 @@
 // DELETE /api/delete-account — a logged-in user deletes their OWN account.
 import { query } from '../../utils/db'
-import { endSession, getUser } from '../../utils/auth'
+import { endSession, getSessionUser } from '../../utils/auth'
 
 export default async function handler(req, res) {
   if (req.method !== 'DELETE' && req.method !== 'POST') {
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const user = await getUser(req)
+    const user = await getSessionUser(req)
     if (!user) return res.status(401).json({ error: 'Auth required' })
     await endSession(req, res)
     // Foreign keys detach the user's logged activity, keeping anonymous totals intact.

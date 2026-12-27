@@ -34,6 +34,7 @@ function generateSitemap(BLOG_POSTS) {
     { url: '/translate/', priority: '0.9', changefreq: 'weekly' },
     { url: '/aksara/', priority: '0.9', changefreq: 'monthly' },
     { url: '/contribute/', priority: '0.7', changefreq: 'daily' },
+    { url: '/developers/', priority: '0.6', changefreq: 'monthly' },
     { url: '/blog/', priority: '0.9', changefreq: 'weekly' },
     { url: '/faq/', priority: '0.8', changefreq: 'monthly' },
   ]

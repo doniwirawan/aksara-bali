@@ -3,10 +3,11 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useAuth } from '../../context/AuthContext'
 import { errorText, responseError } from '../../utils/errors'
+import ApiKeys from '../../components/ApiKeys'
 import {
   BarChart3, PenLine, HelpCircle, Users, RefreshCw, Zap, Target, Flame,
   CheckCircle, ClipboardList, X, Image as ImageIcon, Clock, Trash2, Eye, EyeOff,
-  MousePointerClick, Activity, Moon, Sun, Download, Languages, Mail,
+  MousePointerClick, Activity, Moon, Sun, Download, Languages, Mail, KeyRound,
 } from 'lucide-react'
 
 const BLOG_CATEGORIES = ['Sejarah & Budaya', 'Panduan Belajar', 'Linguistik', 'Naskah Kuno', 'Teknologi & Budaya', 'Umum']
@@ -108,7 +109,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (!authenticated) return
     const tab = router.query.tab
-    const valid = ['stats', 'analytics', 'blog', 'faq', 'kamus', 'users', 'email']
+    const valid = ['stats', 'analytics', 'blog', 'faq', 'kamus', 'users', 'email', 'api']
     if (tab && valid.includes(tab)) setActiveTab(tab)
   }, [authenticated, router.query.tab])
 
@@ -382,6 +383,7 @@ export default function AdminDashboard() {
     { key: 'kamus', icon: Languages, label: 'Usulan Kamus' },
     { key: 'users', icon: Users, label: 'Pengguna' },
     { key: 'email', icon: Mail, label: 'Email' },
+    { key: 'api', icon: KeyRound, label: 'API' },
   ]
 
   return (
@@ -980,6 +982,8 @@ export default function AdminDashboard() {
               )}
             </>
           )}
+
+          {activeTab === 'api' && <ApiKeys locale="id" />}
 
           {activeTab === 'email' && (
             <>

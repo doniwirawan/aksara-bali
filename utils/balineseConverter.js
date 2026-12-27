@@ -1,2 +1,2 @@
 // Moved to the shared @aksara-bali/core package (packages/core).
-export { convertLatinToBalinese, QUIZ_WORDS } from '@aksara-bali/core'
+export { convertBalineseToLatin, convertLatinToBalinese, QUIZ_WORDS } from '@aksara-bali/core'

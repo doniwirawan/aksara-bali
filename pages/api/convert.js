@@ -1,9 +1,10 @@
-// Public conversion API — Latin → Balinese script (Aksara Bali).
+// Public conversion API — Latin → Balinese script, or back with to=latin.
 // Usage:
 //   GET  /api/convert/?text=halo
 //   POST /api/convert/  { "text": "halo" }
+//   GET  /api/convert/?text=ᬳᬮᭀ&to=latin
 // CORS-enabled so it can be called from a mobile/Flutter or web client.
-import { convertLatinToBalinese } from '../../utils/balineseConverter'
+import { convertBalineseToLatin, convertLatinToBalinese } from '../../utils/balineseConverter'
 
 const MAX_LEN = 5000
 
@@ -18,7 +19,7 @@ export default function handler(req, res) {
     return res.status(405).json({ error: `Method ${req.method} not allowed` })
   }
 
-  const text = req.method === 'POST' ? req.body?.text : req.query.text
+  const { text, to } = (req.method === 'POST' ? req.body : req.query) || {}
   if (typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({ error: 'Provide "text" via ?text= (GET) or JSON body { "text": "..." } (POST).' })
   }
@@ -27,9 +28,11 @@ export default function handler(req, res) {
   }
 
   try {
-    const balinese = convertLatinToBalinese(text)
+    const result = to === 'latin'
+      ? { balinese: text, latin: convertBalineseToLatin(text) }
+      : { latin: text, balinese: convertLatinToBalinese(text) }
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400')
-    return res.status(200).json({ latin: text, balinese })
+    return res.status(200).json(result)
   } catch (err) {
     console.error('Convert error:', err)
     return res.status(500).json({ error: 'Conversion failed' })

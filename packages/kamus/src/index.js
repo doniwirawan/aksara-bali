@@ -1,6 +1,6 @@
 // Indonesian ⇄ Balinese dictionary lookup with speech levels (anggah-ungguh).
 // Works on any entry list in the Kamus shape; loadKamus() fetches the live
-// data from aksarabali.doniwirawan.xyz so apps never bundle it.
+// data from aksarabali.org so apps never bundle it.
 
 /** Speech levels of a modern entry, in display order. */
 export const LEVELS = [
@@ -95,7 +95,7 @@ export function createKamus(entries, { fields = ['i', 'a', 's', 'o', 'm'] } = {}
   return { entries: list, search, lookup, toBalinese, sentence, forms }
 }
 
-const SITE = 'https://aksarabali.doniwirawan.xyz'
+const SITE = 'https://aksarabali.org'
 const FILES = { modern: '/data/kamus-bali.json', kuno: '/data/kamus-bali-kuno.json' }
 
 /**

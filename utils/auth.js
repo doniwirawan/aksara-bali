@@ -6,6 +6,7 @@ import { isAdminEmail } from './admin'
 
 const COOKIE = 'aksara_session'
 const SESSION_DAYS = 30
+export const API_KEY_PREFIX = 'aksb_'
 const scryptAsync = promisify(scrypt)
 
 export const sha256 = (v) => createHash('sha256').update(v).digest('hex')
@@ -58,10 +59,26 @@ export const publicUser = (u) => ({
   maintainer: u.role === 'maintainer',
   displayName: u.display_name,
   maintainerApplied: !!u.maintainer_applied_at,
+  createdAt: u.created_at,
 })
 
-// The signed-in user for this request, or null.
+async function getKeyUser(key) {
+  const hash = sha256(key)
+  const row = await one('SELECT u.* FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.token_hash = ?', [hash])
+  if (!row) return null
+  await query('UPDATE api_keys SET last_used_at = ? WHERE token_hash = ? AND (last_used_at IS NULL OR last_used_at < ?)',
+    [utc(), hash, utc(new Date(Date.now() - 6e4))])
+  return { ...publicUser(row), viaKey: true }
+}
+
+// The user behind this request, or null: "Authorization: Bearer aksb_..." or the
+// session cookie. A bad key is never replaced by the cookie.
 export async function getUser(req) {
+  const auth = req.headers?.authorization
+  if (auth) {
+    const key = auth.replace(/^Bearer\s+/i, '')
+    return key.startsWith(API_KEY_PREFIX) ? getKeyUser(key) : null
+  }
   const token = req.cookies?.[COOKIE]
   if (!token) return null
   const row = await one(
@@ -70,6 +87,12 @@ export async function getUser(req) {
     [sha256(token), utc()]
   )
   return row && publicUser(row)
+}
+
+// For account changes a leaked key must not be able to make.
+export async function getSessionUser(req) {
+  const user = await getUser(req)
+  return user?.viaKey ? null : user
 }
 
 export async function isAdmin(req) {

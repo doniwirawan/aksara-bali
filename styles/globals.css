@@ -1,2 +1,58 @@
 /* Site-only styles. The design system lives in packages/design (@aksara-bali/design)
    and is imported in pages/_app.tsx. Add page-specific rules here. */
+
+/* =================== Dashboard and developer page =================== */
+.dash { max-width: 960px; margin: 0 auto; padding: 40px 16px 80px; }
+.dash-loading { min-height: 100vh; display: grid; place-items: center; background: var(--ground); color: var(--mute); }
+.dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+.dash-head .page-title { margin-bottom: 8px; overflow-wrap: anywhere; }
+.dash-head__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dash-note { color: var(--mute); font-size: 14px; line-height: 1.6; margin: 0; max-width: 68ch; overflow-wrap: anywhere; }
+.dash-note a, .dash-doc a { color: var(--accent); }
+.dash-problem { margin: 0 0 16px; padding: 12px 16px; font-size: 14px; background: var(--danger-tint); color: var(--danger); border: 1px solid var(--danger); }
+.dash-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; font: 600 14px/1.2 var(--font-sans); border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; }
+.dash-button:hover { color: var(--accent-ink); }
+.dash-button.is-quiet { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.dash-button.is-quiet:hover { background: var(--surface-2); }
+.dash-button.is-danger { margin-top: 14px; background: transparent; color: var(--danger); border-color: var(--danger); }
+.dash-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 22px 24px; margin-bottom: 28px; background: var(--red); color: #fff; text-decoration: none; font-size: 15px; }
+.dash-next:hover { background: var(--red-deep); color: #fff; }
+.dash-next strong { display: block; font-size: 20px; margin-bottom: 2px; }
+.dash-next__go { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.dash-card { background: var(--surface); border: 1px solid var(--line); padding: 24px; margin-bottom: 28px; scroll-margin-top: 80px; }
+.dash-card__title { font-size: 16px; font-weight: 600; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 18px 12px; margin: 0 0 26px; }
+.dash-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.dash-stats dd { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.dash-stats dt { font-size: 13px; font-weight: 400; color: var(--mute); }
+.dash-activity { margin: 0; }
+.dash-activity figcaption { font-size: 14px; min-height: 1.6em; color: var(--mute); }
+.dash-activity__bars { display: flex; height: 96px; border-bottom: 1px solid var(--line); }
+.dash-activity__bars > div { flex: 1; min-width: 0; display: flex; align-items: flex-end; padding: 0 1px; }
+.dash-activity__bars span { flex: 1; max-width: 24px; margin: 0 auto; background: var(--accent); border-radius: 4px 4px 0 0; }
+.dash-activity__bars span[data-empty] { background: var(--line); border-radius: 0; }
+.dash-activity__bars .is-active { background: var(--surface-2); }
+.dash-activity__axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); padding-top: 4px; }
+.dash-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 40px; margin-top: 26px; }
+.dash-columns h3 { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+.dash-script { font-family: var(--font-balinese); margin-left: 6px; }
+.dash-list { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.dash-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.dash-list li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.dash-list small { color: var(--mute); margin-left: 8px; font-size: 13px; }
+.dash-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 16px 0 20px; }
+.dash-form label { display: grid; gap: 4px; flex: 1 1 200px; max-width: 320px; font-size: 13px; font-weight: 600; }
+.dash-form input { min-height: 44px; padding: 8px 12px; font: 400 16px var(--font-sans); border: 1px solid var(--line); border-radius: 0; background: var(--ground); color: var(--ink); }
+.dash-key { display: grid; gap: 4px; padding: 16px; margin-bottom: 20px; background: var(--ok-tint); border: 1px solid var(--ok); }
+.dash-key .dash-copy { margin-bottom: 0; }
+.dash-key p { margin: 0; font-size: 14px; font-weight: 600; }
+.dash-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 16px; width: 100%; }
+.dash-copy code { flex: 1 1 260px; min-width: 0; padding: 12px; background: var(--ground); border: 1px solid var(--line); color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.dash-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 24px; font-size: 14px; }
+.dash-links a { color: var(--accent); }
+.dash-doc h2 { font-size: 22px; font-weight: 700; margin: 44px 0 10px; }
+.dash-doc h3 { font-size: 16px; font-weight: 700; margin: 24px 0 8px; }
+.dash-doc pre { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; margin: 10px 0 16px; overflow-x: auto; font: 13px/1.6 var(--font-mono); color: var(--ink); }
+.dash-doc table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dash-doc th, .dash-doc td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
+.dash-doc td:first-child { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }

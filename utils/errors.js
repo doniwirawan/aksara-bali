@@ -30,6 +30,8 @@ export const ERRORS = {
   badQuizWord: { id: 'Kata kuis harus 2 sampai 60 huruf Latin, tanpa angka atau simbol.', en: 'A quiz word must be 2 to 60 Latin letters, without digits or symbols.' },
   needNote: { id: 'Tulis apa yang salah atau alasan perubahannya.', en: 'Describe what is wrong, or why it should change.' },
   ownSuggestion: { id: 'Usulan Anda sendiri harus ditinjau pengelola lain.', en: 'Another maintainer has to review your own suggestion.' },
+  keyName: { id: 'Beri nama kunci ini, misalnya "Laptop".', en: 'Name this key, for example "Laptop".' },
+  tooManyKeys: { id: 'Batasnya 10 kunci. Hapus yang tidak dipakai dulu.', en: 'The limit is 10 keys. Delete one you no longer use first.' },
   slugTaken: { id: 'Slug ini sudah dipakai artikel lain. Ganti slug-nya.', en: 'Another article already uses this slug. Change it.' },
   photoKey: { id: 'Pencarian foto belum aktif: UNSPLASH_ACCESS_KEY belum diisi di server. Anda tetap bisa menempel URL gambar.', en: 'Photo search is not set up: UNSPLASH_ACCESS_KEY is missing on the server. You can still paste an image URL.' },
   photos: { id: 'Unsplash tidak merespons. Coba lagi nanti, atau tempel URL gambar.', en: 'Unsplash did not respond. Try again later, or paste an image URL.' },

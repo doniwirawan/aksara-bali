@@ -1,9 +1,11 @@
 import { query } from '../../utils/db'
-import { isAdmin } from '../../utils/auth'
+import { getUser } from '../../utils/auth'
 
 export default async function handler(req, res) {
   try {
-    if (!await isAdmin(req)) return res.status(401).json({ error: 'Unauthorized' })
+    const user = await getUser(req)
+    // An API key may list accounts; changing them takes a signed-in admin.
+    if (!user?.admin || (user.viaKey && req.method !== 'GET')) return res.status(401).json({ error: 'Unauthorized' })
 
     if (req.method === 'GET') {
       return res.status(200).json(await query(`

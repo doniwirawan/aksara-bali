@@ -19,8 +19,12 @@ export default async function handler(req, res) {
   try {
     const admin = await isAdmin(req)
 
-    // GET — public: published only; admin: everything
+    // GET — public: published only; admin: everything. ?slug= returns that one post.
     if (req.method === 'GET') {
+      if (req.query.slug) {
+        const post = await one(`SELECT * FROM blog_posts WHERE slug = ? ${admin ? '' : 'AND published = 1'}`, [String(req.query.slug)])
+        return post ? res.status(200).json(toPost(post)) : res.status(404).json({ error: 'Not found', code: 'notFound' })
+      }
       const rows = await query(`SELECT * FROM blog_posts ${admin ? '' : 'WHERE published = 1'} ORDER BY updated_at DESC`)
       return res.status(200).json(rows.map(toPost))
     }

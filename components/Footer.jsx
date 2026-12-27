@@ -10,6 +10,7 @@ export default function Footer({ darkMode, locale }) {
     { href: '/aksara/', label: id ? 'Daftar aksara' : 'Script chart' },
     { href: '/download/', label: id ? 'Unduh aplikasi' : 'Get the app' },
     { href: '/contribute/', label: id ? 'Kontribusi' : 'Contribute' },
+    { href: '/developers/', label: id ? 'API dan MCP' : 'API and MCP' },
     { href: '/blog', label: 'Blog' },
     { href: '/faq', label: 'FAQ' },
   ]
