@@ -2,7 +2,7 @@ import Head from 'next/head'
 import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { SKILL } from '../components/ApiKeys'
+import { SKILL, SKILL_INSTALL, SKILL_ZIP } from '../components/ApiKeys'
 
 const URL = 'https://aksarabali.org/developers/'
 const MCP = 'https://aksarabali.org/api/mcp/'
@@ -97,8 +97,11 @@ export default function DevelopersPage({ locale, setLocale }) {
 
           <h2 id="skill">{t.skill}</h2>
           <p className="dash-note">{t.skillText}</p>
-          <pre>npx skills add doniwirawan/aksara-bali --skill aksara-bali</pre>
-          <p className="dash-note"><a href={SKILL}>{SKILL.replace('https://', '')}</a></p>
+          <pre>{SKILL_INSTALL}</pre>
+          <p className="dash-links">
+            <a href={SKILL_ZIP} download data-track="skill-download">{lang === 'en' ? 'Download (.zip)' : 'Unduh (.zip)'}</a>
+            <a href={SKILL}>GitHub</a>
+          </p>
 
           <h2 id="rest">{t.rest}</h2>
           <p className="dash-note">{t.restText}</p>

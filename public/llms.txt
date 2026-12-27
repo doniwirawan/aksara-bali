@@ -88,7 +88,7 @@ is "matur suksma" (ᬫᬢᬸᬭ᭄ ᬲᬸᬓ᭄ᬲ᭄ᬫ).
 - [Dictionary data](https://aksarabali.org/data/kamus-bali.json): JSON; fields i = Indonesian, a = andap, s = alus singgih, o = alus sor, m = mider
 - [Developers](https://aksarabali.org/developers/): REST API and MCP server documentation
 - MCP server (Streamable HTTP, no key needed for public tools): https://aksarabali.org/api/mcp/
-- [Agent skill](https://github.com/doniwirawan/aksara-bali/tree/master/skills/aksara-bali): teaches agents to write and look up Balinese
+- [Agent skill](https://github.com/doniwirawan/aksara-bali/tree/master/skills/aksara-bali): teaches agents to write and look up Balinese ([zip](https://aksarabali.org/skills/aksara-bali.zip))
 - Dictionary search: `GET https://aksarabali.org/api/dictionary/?q=rumah`, JSON with speech levels and script
 - [Dictionary changes](https://aksarabali.org/api/kamus-changes/): JSON; accepted community additions and edits to that data
 - [Old Balinese data](https://aksarabali.org/data/kamus-bali-kuno.json): JSON; k = Old Balinese word, i = Indonesian meaning
