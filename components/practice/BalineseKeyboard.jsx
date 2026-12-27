@@ -1,79 +1,8 @@
 import React, { useState } from 'react'
 import { Space, Delete, Trash2, Info, Grid3x3, Keyboard as KeyboardIcon } from 'lucide-react'
+import { BALINESE_KEYBOARD } from '@aksara-bali/core'
 
-const KEYBOARD_LAYOUT = {
-  consonants: [
-    // Hanacaraka order
-    { char: 'ᬳ', label: 'Ha', latin: 'ha' },
-    { char: 'ᬦ', label: 'Na', latin: 'na' },
-    { char: 'ᬘ', label: 'Ca', latin: 'ca' },
-    { char: 'ᬭ', label: 'Ra', latin: 'ra' },
-    { char: 'ᬓ', label: 'Ka', latin: 'ka' },
-    { char: 'ᬤ', label: 'Da', latin: 'da' },
-    { char: 'ᬢ', label: 'Ta', latin: 'ta' },
-    { char: 'ᬲ', label: 'Sa', latin: 'sa' },
-    { char: 'ᬯ', label: 'Wa', latin: 'wa' },
-    { char: 'ᬮ', label: 'La', latin: 'la' },
-    { char: 'ᬫ', label: 'Ma', latin: 'ma' },
-    { char: 'ᬕ', label: 'Ga', latin: 'ga' },
-    { char: 'ᬩ', label: 'Ba', latin: 'ba' },
-    { char: 'ᬗ', label: 'Nga', latin: 'nga' },
-    { char: 'ᬧ', label: 'Pa', latin: 'pa' },
-    { char: 'ᬚ', label: 'Ja', latin: 'ja' },
-    { char: 'ᬬ', label: 'Ya', latin: 'ya' },
-    { char: 'ᬜ', label: 'Nya', latin: 'nya' },
-    { char: 'ᬡ', label: 'Nna', latin: 'nna' },
-    { char: 'ᬝ', label: 'Tha', latin: 'tha' },
-    // Extra consonants
-    { char: 'ᬔ', label: 'Kha', latin: 'kha' },
-    { char: 'ᬖ', label: 'Gha', latin: 'gha' },
-    { char: 'ᬙ', label: 'Cha', latin: 'cha' },
-    { char: 'ᬛ', label: 'Jha', latin: 'jha' },
-    { char: 'ᬟ', label: 'Dha', latin: 'dha' },
-    { char: 'ᬨ', label: 'Pha', latin: 'pha' },
-    { char: 'ᬪ', label: 'Bha', latin: 'bha' },
-    { char: 'ᬰ', label: 'Sha', latin: 'sha' },
-    { char: 'ᬱ', label: 'Ssa', latin: 'ssa' },
-  ],
-  vowels: [
-    { char: 'ᬅ', label: 'A', latin: 'a' },
-    { char: 'ᬆ', label: 'Ā', latin: 'aa' },
-    { char: 'ᬇ', label: 'I', latin: 'i' },
-    { char: 'ᬈ', label: 'Ī', latin: 'ii' },
-    { char: 'ᬉ', label: 'U', latin: 'u' },
-    { char: 'ᬊ', label: 'Ū', latin: 'uu' },
-    { char: 'ᬏ', label: 'E', latin: 'e' },
-    { char: 'ᬑ', label: 'O', latin: 'o' },
-  ],
-  numbers: [
-    { char: '᭐', label: '0' },
-    { char: '᭑', label: '1' },
-    { char: '᭒', label: '2' },
-    { char: '᭓', label: '3' },
-    { char: '᭔', label: '4' },
-    { char: '᭕', label: '5' },
-    { char: '᭖', label: '6' },
-    { char: '᭗', label: '7' },
-    { char: '᭘', label: '8' },
-    { char: '᭙', label: '9' },
-  ],
-}
-
-// Pangangge (vowel marks + syllable-final signs) — always visible so you can
-// tap a consonant then its vowel mark without switching tabs.
-const PANGANGGE = [
-  { char: 'ᬶ', label: 'i' },
-  { char: 'ᬸ', label: 'u' },
-  { char: 'ᬾ', label: 'e' },
-  { char: 'ᭀ', label: 'o' },
-  { char: 'ᬵ', label: 'ā' },
-  { char: 'ᬷ', label: 'ī' },
-  { char: 'ᬹ', label: 'ū' },
-  { char: 'ᭂ', label: 'ə' },
-  { char: '᭄', label: 'adeg' },
-  { char: 'ᬂ', label: 'ng' },
-  { char: 'ᬄ', label: 'h' },
-]
+const { groups: GROUPS, marks: MARKS } = BALINESE_KEYBOARD
 
 // QWERTY layout mapped to base aksara. Keys without a Balinese equivalent
 // (q, f, z, x) are shown dimmed so the familiar layout stays intact.
@@ -83,23 +12,19 @@ const QWERTY_ROWS = [
   [['z', null], ['x', null], ['c', 'ᬘ'], ['v', 'ᬯ'], ['b', 'ᬩ'], ['n', 'ᬦ'], ['m', 'ᬫ']],
 ]
 
-const TAB_LABELS = ['Aksara', 'Suara', 'Angka']
-const TAB_KEYS = ['consonants', 'vowels', 'numbers']
-const TAB_SUBTITLES = ['Consonants', 'Vowels', 'Numbers']
-
 export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onClear, darkMode, locale }) {
   const lang = locale === 'en' ? 'en' : 'id'
   const kbLabels = {
     id: { space: 'Spasi', del: 'Hapus', clear: 'Bersihkan', pangangge: 'Pangangge', gridMode: 'Aksara', qwertyMode: 'QWERTY',
-      l0: 'Klik aksara untuk mengetik. Konsonan diikuti tanda vokal (pangangge) membentuk suku kata.',
+      l0: 'Klik konsonan, lalu tanda vokal (pangangge). Untuk gantungan, klik adeg lalu konsonan berikutnya.',
       l1: 'Huruf suara mandiri — digunakan di awal kata atau setelah vokal.',
-      l3: 'Angka Bali — klik untuk memasukkan angka dalam aksara Bali.',
+      l3: 'Angka Bali, lalu tanda baca: carik (koma), carik pareren (titik), carik pamungkah (titik dua) dan pameneng (pemenggalan).',
       lq: 'Tata letak QWERTY — tiap tombol memasukkan aksara dasarnya. Gunakan pangangge untuk vokal.',
     },
     en: { space: 'Space', del: 'Delete', clear: 'Clear', pangangge: 'Pangangge', gridMode: 'Aksara', qwertyMode: 'QWERTY',
-      l0: 'Click a character to type. Consonant + vowel mark (pangangge) forms a syllable.',
+      l0: 'Click a consonant, then a vowel mark (pangangge). To stack a consonant below, click adeg, then the next consonant.',
       l1: 'Independent vowels — used at the start of a word or after a vowel.',
-      l3: 'Balinese numerals — click to insert numbers in Balinese script.',
+      l3: 'Balinese numerals, then punctuation: carik (comma), carik pareren (full stop), carik pamungkah (colon) and pameneng (line-break hyphen).',
       lq: 'QWERTY layout — each key inserts its base aksara. Use the pangangge row for vowels.',
     },
   }
@@ -107,7 +32,7 @@ export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onC
   const [mode, setMode] = useState('grid') // 'grid' (aksara tabs) | 'qwerty'
   const [activeTab, setActiveTab] = useState(0)
 
-  const currentKeys = KEYBOARD_LAYOUT[TAB_KEYS[activeTab]]
+  const currentKeys = GROUPS[activeTab].keys
 
   const keyBg = darkMode ? '#2d2d2d' : 'var(--surface-2)'
   const keyBorder = darkMode ? '#444' : 'var(--line)'
@@ -127,15 +52,15 @@ export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onC
       title={label}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        padding: '10px 6px 8px', borderRadius: 0, border: `1px solid ${keyBorder}`,
-        background: keyBg, cursor: 'pointer', transition: 'all 0.1s', minHeight: '60px', gap: '3px',
+        padding: '4px 6px 6px', borderRadius: 0, border: `1px solid ${keyBorder}`,
+        background: keyBg, cursor: 'pointer', transition: 'all 0.1s', minHeight: '60px', gap: '0',
       }}
       onMouseEnter={keyHoverOn}
       onMouseLeave={keyHoverOff}
       onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.95)' }}
       onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
     >
-      <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: '22px', lineHeight: 1, color: inkColor }}>{char}</span>
+      <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: '22px', lineHeight: 1.9, color: inkColor }}>{char}</span>
       <span style={{ fontSize: '10px', color: subColor, fontWeight: '500', letterSpacing: '0.3px', textAlign: 'center', lineHeight: 1.2 }}>{label}</span>
     </button>
   )
@@ -168,22 +93,21 @@ export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onC
         <div style={{ fontSize: '11px', color: subColor, fontWeight: 600, marginBottom: '4px', letterSpacing: '0.3px' }}>
           {kb.pangangge}
         </div>
-        <div style={{ display: 'flex', gap: '5px', overflowX: 'auto' }}>
-          {PANGANGGE.map(({ char, label }) => (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(62px, 1fr))', gap: '5px' }}>
+          {MARKS.keys.map(({ char, label }) => (
             <button
               key={char}
               onClick={() => onKeyPress(char)}
               title={label}
               style={{
-                flex: '1 0 40px', minWidth: '40px',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 padding: '6px 2px', borderRadius: 0, border: `1px solid ${keyBorder}`,
-                background: 'var(--accent-tint)', cursor: 'pointer', transition: 'all 0.1s', minHeight: '48px', gap: '2px',
+                background: 'var(--accent-tint)', cursor: 'pointer', transition: 'all 0.1s', gap: '2px',
               }}
               onMouseEnter={keyHoverOn}
               onMouseLeave={e => { e.currentTarget.style.background = 'var(--accent-tint)'; e.currentTarget.style.borderColor = keyBorder }}
             >
-              <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: '20px', lineHeight: 1, color: inkColor }}>{'◌' + char}</span>
+              <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: '20px', lineHeight: 2, color: inkColor }}>{'◌' + char}</span>
               <span style={{ fontSize: '10px', color: subColor, fontWeight: '500' }}>{label}</span>
             </button>
           ))}
@@ -194,9 +118,10 @@ export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onC
         <>
           {/* Sub-tabs (pangangge is now a persistent row below, not a tab) */}
           <div style={{ display: 'flex', gap: '4px', marginBottom: '12px', flexWrap: 'wrap' }}>
-            {TAB_LABELS.map((label, idx) => (
+            {GROUPS.map(({ id, label }, idx) => (
               <button
-                key={label}
+                key={id}
+                type="button"
                 onClick={() => setActiveTab(idx)}
                 style={{
                   padding: '6px 14px', borderRadius: 0, border: 'none', cursor: 'pointer', fontSize: '13px',
@@ -207,8 +132,7 @@ export default function BalineseKeyboard({ onKeyPress, onBackspace, onSpace, onC
                   boxShadow: 'none',
                 }}
               >
-                {label}
-                <span style={{ fontSize: '11px', opacity: 0.7, marginLeft: '4px' }}>{TAB_SUBTITLES[idx]}</span>
+                {label[lang]}
               </button>
             ))}
           </div>

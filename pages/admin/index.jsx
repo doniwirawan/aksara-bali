@@ -86,7 +86,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (!authenticated) return
     const tab = router.query.tab
-    const valid = ['stats', 'analytics', 'blog', 'faq', 'users', 'email']
+    const valid = ['stats', 'analytics', 'blog', 'faq', 'kamus', 'users', 'email']
     if (tab && valid.includes(tab)) setActiveTab(tab)
   }, [authenticated, router.query.tab])
 
@@ -320,6 +320,11 @@ export default function AdminDashboard() {
     a.download = `email-leads-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const setUserRole = async (id, role) => {
+    await fetch('/api/admin-users/', { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ id, role }) })
+    fetchUsers()
   }
 
   const deleteUser = (id, userEmail) => {
@@ -867,8 +872,8 @@ export default function AdminDashboard() {
 
               <p style={{ fontSize: '13px', color: th.muted, margin: '0 0 16px' }}>
                 Usulan kata dari pembaca lewat halaman <a href="/translate" style={{ color: '#0d6efd' }}>/translate</a>.
-                Yang diterima perlu ditambahkan ke <code>scripts/data/kamus-bahasa-bali.txt</code> lalu dibangun ulang
-                dengan <code>node scripts/build-kamus.mjs</code>.
+                Usulan dan suntingan yang diterima langsung tampil di kamus; batalkan untuk menariknya kembali.
+                Pengelola bisa meninjau antrean yang sama di <a href="/contribute" style={{ color: '#0d6efd' }}>/contribute</a>.
               </p>
 
               {!sugLoading && suggestions.length === 0 && (
@@ -883,7 +888,7 @@ export default function AdminDashboard() {
                         fontSize: '11px', padding: '2px 8px', borderRadius: '8px', fontWeight: 600,
                         background: item.kind === 'flag' ? '#dc354520' : '#0d6efd20',
                         color: item.kind === 'flag' ? '#dc3545' : '#0d6efd',
-                      }}>{item.kind === 'flag' ? 'laporan' : 'usulan'}</span>
+                      }}>{{ flag: 'laporan', edit: 'suntingan', quiz: `kata kuis · ${item.category}, ${item.difficulty}` }[item.kind] || 'usulan'}</span>
                       <strong style={{ fontSize: '15px' }}>{item.indonesian}</strong>
                       <span style={{
                         fontSize: '11px', padding: '2px 8px', borderRadius: '8px', fontWeight: 600,
@@ -903,7 +908,7 @@ export default function AdminDashboard() {
 
                     {item.reported_entry && (
                       <p style={{ fontSize: '13px', color: th.muted, margin: '8px 0 0' }}>
-                        Entri dilaporkan: <strong style={{ color: th.text }}>{item.reported_entry}</strong>
+                        Entri semula: <strong style={{ color: th.text }}>{item.reported_entry}</strong>
                       </p>
                     )}
                     {item.note && <p style={{ fontSize: '13px', color: th.muted, margin: '8px 0 0' }}>{item.note}</p>}
@@ -913,6 +918,9 @@ export default function AdminDashboard() {
                         <button onClick={() => setSuggestionStatus(item.id, 'accepted')} style={{ ...s.btnOutline, color: '#198754', borderColor: '#198754' }}>Terima</button>
                         <button onClick={() => setSuggestionStatus(item.id, 'rejected')} style={{ ...s.btnOutline, color: '#dc3545', borderColor: '#dc3545' }}>Tolak</button>
                       </div>
+                    )}
+                    {item.status !== 'pending' && (
+                      <button onClick={() => setSuggestionStatus(item.id, 'pending')} style={{ ...s.btnOutline, marginTop: '12px' }}>Batalkan keputusan</button>
                     )}
                   </div>
                 ))}
@@ -935,7 +943,7 @@ export default function AdminDashboard() {
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                       <thead>
-                        <tr>{['Email', 'Status', 'Konversi', 'Kuis', 'Tulis', 'Bergabung', 'Login Terakhir', 'Aksi'].map(h => (
+                        <tr>{['Email', 'Status', 'Peran', 'Konversi', 'Kuis', 'Tulis', 'Bergabung', 'Login Terakhir', 'Aksi'].map(h => (
                           <th key={h} style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '2px solid #f0f0f0', color: '#555', fontWeight: '600', whiteSpace: 'nowrap' }}>{h}</th>
                         ))}</tr>
                       </thead>
@@ -949,6 +957,16 @@ export default function AdminDashboard() {
                               <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '8px', fontWeight: '600', background: u.email_confirmed_at ? '#19875420' : '#88888820', color: u.email_confirmed_at ? '#198754' : '#888' }}>
                                 {u.email_confirmed_at ? 'Terverifikasi' : 'Belum verifikasi'}
                               </span>
+                            </td>
+                            <td style={{ padding: '10px 12px', borderBottom: '1px solid #f8f8f8', minWidth: '180px' }}>
+                              <div style={{ fontWeight: 600 }}>{u.role === 'maintainer' ? 'Pengelola' : 'Pendukung'}{u.display_name ? ` · ${u.display_name}` : ''}</div>
+                              {u.maintainer_applied_at && <div style={{ color: th.muted, margin: '4px 0' }}>Melamar jadi pengelola{u.maintainer_reason ? `: ${u.maintainer_reason}` : ''}</div>}
+                              <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
+                                {u.role === 'maintainer'
+                                  ? <button onClick={() => setUserRole(u.id, 'supporter')} style={{ ...s.btnOutline, padding: '4px 10px', fontSize: '12px' }}>Cabut peran</button>
+                                  : <button onClick={() => setUserRole(u.id, 'maintainer')} style={{ ...s.btnOutline, padding: '4px 10px', fontSize: '12px' }}>Jadikan pengelola</button>}
+                                {u.maintainer_applied_at && <button onClick={() => setUserRole(u.id, 'supporter')} style={{ ...s.btnOutline, padding: '4px 10px', fontSize: '12px' }}>Tolak lamaran</button>}
+                              </div>
                             </td>
                             <td style={{ padding: '10px 12px', borderBottom: '1px solid #f8f8f8', color: '#0d6efd', fontWeight: '600' }}>{u.conversions ?? 0}</td>
                             <td style={{ padding: '10px 12px', borderBottom: '1px solid #f8f8f8', color: '#198754', fontWeight: '600' }}>{u.quizzes ?? 0}</td>

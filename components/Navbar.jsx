@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '/translate', label: 'Kamus', labelEn: 'Dictionary' },
   { href: '/practice', label: 'Latihan', labelEn: 'Practice' },
   { href: '/blog', label: 'Blog', labelEn: 'Blog' },
+  { href: '/contribute', label: 'Kontribusi', labelEn: 'Contribute' },
   { href: '/faq', label: 'FAQ', labelEn: 'FAQ' },
 ]
 

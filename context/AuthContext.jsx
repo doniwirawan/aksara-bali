@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
     return result
   }
 
-  const signUp = (email, password) => call('register', { email, password })
+  const signUp = (email, password, profile = {}) => call('register', { ...profile, email, password })
 
   // Mails a link that returns to /auth/reset-password
   const resetPassword = (email) => call('forgot', { email })
@@ -49,9 +49,10 @@ export function AuthProvider({ children }) {
 
   // Drives UI affordances only; every admin route checks the session itself.
   const isAdmin = user?.admin === true
+  const isReviewer = isAdmin || user?.maintainer === true
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, resetPassword, updatePassword, isAdmin }}>
+    <AuthContext.Provider value={{ user, setUser, loading, signIn, signUp, signOut, resetPassword, updatePassword, isAdmin, isReviewer }}>
       {children}
     </AuthContext.Provider>
   )

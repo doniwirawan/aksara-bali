@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
     Copy,
     Download,
@@ -17,12 +17,15 @@ import {
     AlignLeft,
     AlignCenter,
     AlignRight,
-    Volume2
+    Volume2,
+    Keyboard as KeyboardIcon
 } from 'lucide-react'
 import { apiFetch } from '../utils/api'
 import { trackEvent } from '../utils/analytics'
 import { useEmailGate } from './EmailGate'
 import { speak, canSpeak } from '../utils/speak'
+import { convertBalineseToLatin } from '../utils/balineseToLatin'
+import BalineseKeyboard from './practice/BalineseKeyboard'
 import {
     Page, Workbench, BenchSeam, BenchPane, BenchInput, BenchOutput, BenchTools,
     BenchKey, BenchChip, BenchIcon, BenchActions, BenchAction, BenchFlip,
@@ -171,6 +174,28 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
     const [copySuccessRight, setCopySuccessRight] = useState(false)
     const [transliterationMode, setTransliterationMode] = useState('auto')
     const [isReverseMode, setIsReverseMode] = useState(false)
+    const [noVoice, setNoVoice] = useState(false)
+    const [keyboardOpen, setKeyboardOpen] = useState(true)
+    const inputRef = useRef(null)
+    const caretRef = useRef(null)
+
+    // On-screen keys edit at the caret, like a real keyboard.
+    const typeKey = (edit) => {
+        const { selectionStart: from, selectionEnd: to, value } = inputRef.current
+        const [next, caret] = edit(value, from, to)
+        caretRef.current = caret
+        setBalineseText(next)
+    }
+    const insertKey = (char) => typeKey((v, from, to) => [v.slice(0, from) + char + v.slice(to), from + char.length])
+    const deleteKey = () => typeKey((v, from, to) => {
+        const start = from === to ? Math.max(0, from - 1) : from
+        return [v.slice(0, start) + v.slice(to), start]
+    })
+    useLayoutEffect(() => {
+        if (caretRef.current === null) return
+        inputRef.current?.setSelectionRange(caretRef.current, caretRef.current)
+        caretRef.current = null
+    }, [balineseText])
 
     const { requireEmail } = useEmailGate()
 
@@ -824,126 +849,6 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
         return false
     }
 
-    const convertToLatin = useCallback((balineseText) => {
-        if (!balineseText) return ''
-
-        let result = ''
-        let i = 0
-
-        while (i < balineseText.length) {
-            let currentChar = balineseText[i]
-            let matched = false
-
-            if (currentChar === '\u200B') {
-                result += ' '
-                i++
-                continue
-            }
-
-            for (let num = 0; num <= 9; num++) {
-                if (currentChar === balineseMapping[num.toString()]) {
-                    result += num.toString()
-                    matched = true
-                    break
-                }
-            }
-
-            if (matched) {
-                i++
-                continue
-            }
-
-            if (currentChar === balineseMapping['dot']) {
-                result += '.'
-                i++
-                continue
-            }
-            if (currentChar === balineseMapping['comma']) {
-                result += ','
-                i++
-                continue
-            }
-
-            if (currentChar === balineseMapping['om']) {
-                result += 'om'
-                i++
-                continue
-            }
-
-            if (currentChar === balineseMapping['ng']) {
-                result += 'ng'
-                i++
-                continue
-            }
-
-            let consonantFound = false
-            for (const [latin, balinese] of Object.entries(balineseMapping)) {
-                if (balinese === currentChar && !latin.includes('_mark') && !latin.includes('_murda') && latin !== 'virama') {
-                    let vowelAdded = false
-
-                    if (i + 1 < balineseText.length) {
-                        const nextChar = balineseText[i + 1]
-
-                        if (nextChar === balineseMapping['virama']) {
-                            if (latin.endsWith('a')) {
-                                result += latin.slice(0, -1)
-                            } else {
-                                result += latin
-                            }
-                            i += 2
-                            consonantFound = true
-                            break
-                        }
-
-                        for (const [vowelChar, vowelLatin] of Object.entries(vowelMarks)) {
-                            if (nextChar === vowelChar) {
-                                if (latin.endsWith('a')) {
-                                    result += latin.slice(0, -1) + vowelLatin
-                                } else {
-                                    result += latin + vowelLatin
-                                }
-                                i += 2
-                                vowelAdded = true
-                                consonantFound = true
-                                break
-                            }
-                        }
-                    }
-
-                    if (!vowelAdded && !consonantFound) {
-                        result += latin
-                        i++
-                        consonantFound = true
-                    }
-                    break
-                }
-            }
-
-            if (consonantFound) {
-                continue
-            }
-
-            let vowelFound = false
-            for (const [latin, balinese] of Object.entries(balineseMapping)) {
-                if (balinese === currentChar && ['a', 'i', 'u', 'e', 'o', 'aa', 'ii', 'uu'].includes(latin)) {
-                    result += latin
-                    vowelFound = true
-                    break
-                }
-            }
-
-            if (vowelFound) {
-                i++
-                continue
-            }
-
-            result += currentChar
-            i++
-        }
-
-        return result
-    }, [])
-
     const convertToBalinese = useCallback((text) => {
         if (!text) return ''
 
@@ -1130,13 +1035,13 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
 
     useEffect(() => {
         if (isReverseMode) {
-            const converted = convertToLatin(balineseText)
+            const converted = convertBalineseToLatin(balineseText)
             setLatinText(converted)
         } else {
             const converted = convertToBalinese(latinText)
             setBalineseText(converted)
         }
-    }, [latinText, balineseText, convertToBalinese, convertToLatin, isReverseMode])
+    }, [latinText, balineseText, convertToBalinese, isReverseMode])
 
     // Debounced conversion logging — fires 2s after user stops typing
     useEffect(() => {
@@ -1196,11 +1101,11 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
     }
 
     // Speak the Latin reading aloud (that's how the Balinese output is pronounced).
-    const handleListen = () => {
+    const handleListen = async () => {
         const words = getWordsFromText(latinText)
         if (!words.length) return
         trackEvent('converter-listen')
-        speak(latinText, locale === 'id' ? 'id-ID' : 'en-US')
+        setNoVoice(!await speak(latinText))
     }
 
     // Share the result via the Web Share API, falling back to copying.
@@ -1295,6 +1200,8 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                 >
                     <BenchInput
                         id="bench-input"
+                        ref={inputRef}
+                        className={isReverseMode && keyboardOpen ? 'has-keyboard' : undefined}
                         script={isReverseMode}
                         value={inputValue}
                         onChange={(e) => isReverseMode ? setBalineseText(e.target.value) : setLatinText(e.target.value)}
@@ -1311,7 +1218,30 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                                 {ch}
                             </BenchKey>
                         ))}
+                        {isReverseMode && (
+                            <BenchChip onClick={() => setKeyboardOpen(o => !o)} aria-expanded={keyboardOpen} aria-controls="aksara-keyboard">
+                                <KeyboardIcon size={16} /> {locale === 'id' ? 'Keyboard aksara Bali' : 'Balinese keyboard'}
+                            </BenchChip>
+                        )}
+                        {isReverseMode && (
+                            <a href="/aksara/" className="bench__chip" style={{ textDecoration: 'none' }}>
+                                {locale === 'id' ? 'Daftar aksara' : 'Letter chart'}
+                            </a>
+                        )}
                     </BenchTools>
+                    {isReverseMode && keyboardOpen && (
+                        // Keeps focus where it is: the caret stays put and phones do not open their own keyboard.
+                        <div id="aksara-keyboard" style={{ padding: '0 20px 16px' }} onMouseDown={e => e.preventDefault()}>
+                            <BalineseKeyboard
+                                onKeyPress={insertKey}
+                                onBackspace={deleteKey}
+                                onSpace={() => insertKey(' ')}
+                                onClear={() => setBalineseText('')}
+                                darkMode={darkMode}
+                                locale={locale}
+                            />
+                        </div>
+                    )}
                 </BenchPane>
 
                 <BenchSeam />
@@ -1376,6 +1306,13 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                 </BenchPane>
             </Workbench>
 
+            {noVoice && (
+                <p role="status" className="bench-note" style={{ marginTop: 12 }}>
+                    {locale === 'id'
+                        ? 'Perangkat atau peramban ini belum punya suara bahasa Indonesia. Pasang suara bahasa Indonesia di pengaturan perangkat, lalu coba lagi.'
+                        : 'This device or browser has no Indonesian voice. Install one in the device settings, then try again.'}
+                </p>
+            )}
             <div className="bench-below">
                 {!isReverseMode ? (
                     <>

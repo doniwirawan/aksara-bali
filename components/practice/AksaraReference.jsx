@@ -1,10 +1,10 @@
 import React from 'react'
 import { Lightbulb, Volume2 } from 'lucide-react'
-import { speak, canSpeak } from '../../utils/speak'
+import { playAksara } from '../../utils/speak'
 
 const BALI = '"Noto Sans Balinese", serif'
 
-// Turn a glyph label ("nga", "ng (cecek)", "◌ (adeg-adeg)") into speakable text:
+// Turn a glyph label ("nga", "ng (cecek)", "◌ (adeg-adeg)") into a clip name:
 // drop the parenthetical, strip combining diacritics and the ◌ placeholder.
 const reading = (label) => {
   const base = label.split('(')[0].normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/◌/g, '').trim()
@@ -82,7 +82,6 @@ export default function AksaraReference({ darkMode, locale }) {
           ? 'Sistem penulisan aksara Bali lengkap — pelajari tiap huruf.'
           : 'The full Balinese writing system — learn each letter.'}
       </p>
-      {canSpeak() && (
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '20px',
           padding: '6px 12px', borderRadius: 0, fontSize: '12px', fontWeight: 600,
@@ -90,7 +89,6 @@ export default function AksaraReference({ darkMode, locale }) {
         }}>
           <Volume2 size={14} /> {id ? 'Ketuk huruf mana pun untuk mendengarnya' : 'Tap any letter to hear it'}
         </div>
-      )}
 
       {/* How it works */}
       <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 0, padding: '16px', marginBottom: '28px' }}>
@@ -117,7 +115,7 @@ export default function AksaraReference({ darkMode, locale }) {
           <p style={{ margin: '0 0 14px', fontSize: '13px', color: muted }}>{id ? s.subId : s.subEn}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(78px, 1fr))', gap: '12px' }}>
             {s.glyphs.map(([g, latin]) => (
-              <button key={latin} type="button" onClick={() => speak(reading(latin))}
+              <button key={latin} type="button" onClick={() => playAksara(reading(latin))}
                 title={id ? 'Ketuk untuk mendengar' : 'Tap to hear'}
                 style={{
                   position: 'relative', background: tile, border: `1px solid transparent`,
@@ -127,7 +125,7 @@ export default function AksaraReference({ darkMode, locale }) {
                 onMouseEnter={e => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.transform = 'translateY(-2px)' }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.transform = 'none' }}
               >
-                {canSpeak() && <Volume2 size={12} color={muted} style={{ position: 'absolute', top: 8, right: 8 }} />}
+                <Volume2 size={12} color={muted} style={{ position: 'absolute', top: 8, right: 8 }} />
                 <div style={{ fontFamily: BALI, fontSize: `${s.big}px`, lineHeight: 1.1, color: text }}>{g}</div>
                 <div style={{ marginTop: '8px', fontSize: '11px', color: muted }}>{latin}</div>
               </button>
@@ -135,6 +133,10 @@ export default function AksaraReference({ darkMode, locale }) {
           </div>
         </div>
       ))}
+      <p style={{ fontSize: '12px', color: muted, margin: 0 }}>
+        {id ? 'Suara: suara komputer bahasa Indonesia, ' : 'Audio: Indonesian computer voice, '}
+        <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/id/id_ID/news_tts/medium" target="_blank" rel="noopener noreferrer" style={{ color: accent }}>Piper news_tts</a> (CC BY-NC-SA 4.0).
+      </p>
     </div>
   )
 }

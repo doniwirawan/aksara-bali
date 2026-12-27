@@ -27,19 +27,19 @@ async function fetchBlogPosts() {
 }
 
 function generateSitemap(BLOG_POSTS) {
-  const today = new Date().toISOString().split('T')[0]
-
   const staticPages = [
-    { url: '/', priority: '1.0', changefreq: 'daily', lastmod: today },
-    { url: '/practice', priority: '0.9', changefreq: 'weekly', lastmod: today },
-    { url: '/download', priority: '0.8', changefreq: 'weekly', lastmod: today },
-    { url: '/translate', priority: '0.9', changefreq: 'weekly', lastmod: today },
-    { url: '/blog', priority: '0.9', changefreq: 'weekly', lastmod: today },
-    { url: '/faq', priority: '0.8', changefreq: 'monthly', lastmod: today },
+    { url: '/', priority: '1.0', changefreq: 'daily' },
+    { url: '/practice/', priority: '0.9', changefreq: 'weekly' },
+    { url: '/download/', priority: '0.8', changefreq: 'weekly' },
+    { url: '/translate/', priority: '0.9', changefreq: 'weekly' },
+    { url: '/aksara/', priority: '0.9', changefreq: 'monthly' },
+    { url: '/contribute/', priority: '0.7', changefreq: 'daily' },
+    { url: '/blog/', priority: '0.9', changefreq: 'weekly' },
+    { url: '/faq/', priority: '0.8', changefreq: 'monthly' },
   ]
 
   const blogPages = BLOG_POSTS.map(p => ({
-    url: `/blog/${p.slug}`,
+    url: `/blog/${p.slug}/`,
     priority: p.priority,
     changefreq: 'monthly',
     lastmod: p.date,
@@ -52,8 +52,8 @@ function generateSitemap(BLOG_POSTS) {
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${allPages.map(page => `  <url>
-    <loc>${BASE_URL}${page.url}</loc>
-    <lastmod>${page.lastmod}</lastmod>
+    <loc>${BASE_URL}${page.url}</loc>${page.lastmod ? `
+    <lastmod>${page.lastmod}</lastmod>` : ''}
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
     <xhtml:link rel="alternate" hreflang="id" href="${BASE_URL}${page.url}"/>

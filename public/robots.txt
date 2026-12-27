@@ -6,6 +6,7 @@ Sitemap: https://aksarabali.org/sitemap.xml
 
 # LLM-friendly content file
 # https://aksarabali.org/llms.txt
+# https://aksarabali.org/llms-full.txt
 
 # Crawl-delay for responsible crawling
 Crawl-delay: 10

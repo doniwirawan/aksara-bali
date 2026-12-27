@@ -23,18 +23,22 @@ const LAYOUT = {
     { char: 'ᬚ', label: 'Ja', latin: 'ja' },
     { char: 'ᬬ', label: 'Ya', latin: 'ya' },
     { char: 'ᬜ', label: 'Nya', latin: 'nya' },
-    { char: 'ᬡ', label: 'Nna', latin: 'nna' },
-    { char: 'ᬝ', label: 'Tha', latin: 'tha' },
-    // Extra consonants
+    // Swalalita: letters for Sanskrit and Kawi loanwords
+    { char: 'ᬡ', label: 'Ṇa', latin: 'nna' },
+    { char: 'ᬝ', label: 'Ṭa', latin: 'tha' },
+    { char: 'ᬞ', label: 'Ṭha', latin: 'thha' },
+    { char: 'ᬣ', label: 'Tha', latin: 'ttha' },
     { char: 'ᬔ', label: 'Kha', latin: 'kha' },
     { char: 'ᬖ', label: 'Gha', latin: 'gha' },
     { char: 'ᬙ', label: 'Cha', latin: 'cha' },
     { char: 'ᬛ', label: 'Jha', latin: 'jha' },
-    { char: 'ᬟ', label: 'Dha', latin: 'dha' },
+    { char: 'ᬟ', label: 'Ḍa', latin: 'dha' },
+    { char: 'ᬠ', label: 'Ḍha', latin: 'dhha' },
+    { char: 'ᬥ', label: 'Dha', latin: 'ddha' },
     { char: 'ᬨ', label: 'Pha', latin: 'pha' },
     { char: 'ᬪ', label: 'Bha', latin: 'bha' },
-    { char: 'ᬰ', label: 'Sha', latin: 'sha' },
-    { char: 'ᬱ', label: 'Ssa', latin: 'ssa' },
+    { char: 'ᬰ', label: 'Śa', latin: 'sha' },
+    { char: 'ᬱ', label: 'Ṣa', latin: 'ssa' },
   ],
   vowels: [
     { char: 'ᬅ', label: 'A', latin: 'a' },
@@ -45,6 +49,10 @@ const LAYOUT = {
     { char: 'ᬊ', label: 'Ū', latin: 'uu' },
     { char: 'ᬏ', label: 'E', latin: 'e' },
     { char: 'ᬑ', label: 'O', latin: 'o' },
+    { char: 'ᬐ', label: 'Ai', latin: 'ai' },
+    { char: 'ᬒ', label: 'Au', latin: 'au' },
+    { char: 'ᬋ', label: 'Rĕ', latin: 're' },
+    { char: 'ᬍ', label: 'Lĕ', latin: 'le' },
   ],
   numbers: [
     { char: '᭐', label: '0' },
@@ -57,6 +65,10 @@ const LAYOUT = {
     { char: '᭗', label: '7' },
     { char: '᭘', label: '8' },
     { char: '᭙', label: '9' },
+    { char: '᭞', label: ',' },
+    { char: '᭟', label: '.' },
+    { char: '᭝', label: ':' },
+    { char: '᭠', label: '-' },
   ],
 }
 
@@ -71,9 +83,11 @@ const PANGANGGE = [
   { char: 'ᬷ', label: 'ī' },
   { char: 'ᬹ', label: 'ū' },
   { char: 'ᭂ', label: 'ə' },
+  { char: 'ᬺ', label: 'rĕ' },
   { char: '᭄', label: 'adeg' },
   { char: 'ᬂ', label: 'ng' },
   { char: 'ᬄ', label: 'h' },
+  { char: 'ᬃ', label: 'r' },
 ]
 
 /** Keyboard layout in the shape <AksaraKeyboard layout> expects. */
@@ -81,7 +95,7 @@ export const BALINESE_KEYBOARD = {
   groups: [
     { id: 'consonants', label: { id: 'Aksara', en: 'Consonants' }, keys: LAYOUT.consonants },
     { id: 'vowels', label: { id: 'Suara', en: 'Vowels' }, keys: LAYOUT.vowels },
-    { id: 'numbers', label: { id: 'Angka', en: 'Numbers' }, keys: LAYOUT.numbers },
+    { id: 'numbers', label: { id: 'Angka & tanda', en: 'Numbers & marks' }, keys: LAYOUT.numbers },
   ],
   marks: { label: { id: 'Pangangge', en: 'Vowel signs' }, keys: PANGANGGE },
 }

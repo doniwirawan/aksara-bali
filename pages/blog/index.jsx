@@ -79,7 +79,7 @@ export default function BlogIndex({ locale, setLocale, posts = [] }) {
     '@type': 'Blog',
     name: 'Blog Aksara Bali',
     description: 'Artikel tentang aksara Bali, sejarah, cara belajar, dan pelestarian budaya Bali',
-    url: 'https://aksarabali.org/blog',
+    url: 'https://aksarabali.org/blog/',
     inLanguage: ['id', 'en'],
     publisher: {
       '@type': 'Organization',
@@ -111,13 +111,13 @@ export default function BlogIndex({ locale, setLocale, posts = [] }) {
         <meta key="og:image" property="og:image" content={posts[0]?.imageUrl || 'https://aksarabali.org/og-image.jpg'} />
         <meta key="og:image:width" property="og:image:width" content="1200" />
         <meta key="og:image:height" property="og:image:height" content="630" />
-        <meta key="og:url" property="og:url" content="https://aksarabali.org/blog" />
+        <meta key="og:url" property="og:url" content="https://aksarabali.org/blog/" />
         <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
         <meta key="twitter:title" name="twitter:title" content="Blog Aksara Bali — Artikel Budaya & Panduan Belajar" />
         <meta key="twitter:description" name="twitter:description" content="Artikel mendalam tentang aksara Bali: sejarah, cara belajar, linguistik, dan pelestarian budaya." />
         <meta key="twitter:image" name="twitter:image" content={posts[0]?.imageUrl || 'https://aksarabali.org/og-image.jpg'} />
         <meta name="robots" content="index, follow, max-image-preview:large" />
-        <link key="canonical" rel="canonical" href="https://aksarabali.org/blog" />
+        <link key="canonical" rel="canonical" href="https://aksarabali.org/blog/" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}

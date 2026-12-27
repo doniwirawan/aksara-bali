@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS users (
   id CHAR(36) PRIMARY KEY,
   email VARCHAR(200) NOT NULL UNIQUE,
   password_hash VARCHAR(255),
+  display_name VARCHAR(40) UNIQUE COMMENT 'public; the email never is',
+  role VARCHAR(20) NOT NULL DEFAULT 'supporter' COMMENT 'supporter | maintainer',
+  maintainer_reason VARCHAR(500),
+  maintainer_applied_at DATETIME(3),
   email_confirmed_at DATETIME(3),
   last_sign_in_at DATETIME(3),
   created_at DATETIME(3) NOT NULL
@@ -137,7 +141,7 @@ CREATE TABLE IF NOT EXISTS practice_words (
 
 CREATE TABLE IF NOT EXISTS dictionary_suggestions (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  kind VARCHAR(10) NOT NULL DEFAULT 'add',
+  kind VARCHAR(10) NOT NULL DEFAULT 'add' COMMENT 'add | edit | flag | quiz (andap = word, indonesian = meaning)',
   entry_id BIGINT,
   indonesian VARCHAR(200) NOT NULL,
   andap VARCHAR(200),
@@ -148,7 +152,16 @@ CREATE TABLE IF NOT EXISTS dictionary_suggestions (
   contributor VARCHAR(100),
   reported_entry VARCHAR(300),
   status VARCHAR(20) NOT NULL DEFAULT 'pending',
-  created_at DATETIME(3) NOT NULL
+  created_at DATETIME(3) NOT NULL,
+  user_id CHAR(36),
+  target TEXT COMMENT 'entry being edited: JSON [i,a,s,o,m]',
+  category VARCHAR(100) COMMENT 'quiz words only',
+  difficulty VARCHAR(40) COMMENT 'quiz words only',
+  reviewed_by CHAR(36),
+  reviewed_at DATETIME(3),
+  KEY (status, reviewed_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS dictionary_entries (

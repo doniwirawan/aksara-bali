@@ -7,7 +7,9 @@ export default function Footer({ darkMode, locale }) {
     { href: '/', label: id ? 'Konverter' : 'Converter' },
     { href: '/translate', label: id ? 'Kamus' : 'Dictionary' },
     { href: '/practice', label: id ? 'Latihan' : 'Practice' },
+    { href: '/aksara/', label: id ? 'Daftar aksara' : 'Script chart' },
     { href: '/download/', label: id ? 'Unduh aplikasi' : 'Get the app' },
+    { href: '/contribute/', label: id ? 'Kontribusi' : 'Contribute' },
     { href: '/blog', label: 'Blog' },
     { href: '/faq', label: 'FAQ' },
   ]

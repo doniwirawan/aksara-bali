@@ -261,7 +261,7 @@ export default function FAQPage({ locale, setLocale, faqDataFromDB }) {
         <meta key="og:title" property="og:title" content={lang === 'en' ? 'FAQ — Balinese Script Questions' : 'FAQ — Pertanyaan Umum tentang Aksara Bali'} />
         <meta key="og:description" property="og:description" content={lang === 'en' ? 'Everything you need to know about Balinese script: writing system, how to learn, digital use, and cultural preservation.' : 'Semua yang perlu Anda ketahui tentang aksara Bali: sistem penulisan, cara belajar, penggunaan digital, dan pelestarian budaya.'} />
         <meta name="robots" content="index, follow" />
-        <link key="canonical" rel="canonical" href="https://aksarabali.org/faq" />
+        <link key="canonical" rel="canonical" href="https://aksarabali.org/faq/" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaFAQ) }} />
       </Head>
 

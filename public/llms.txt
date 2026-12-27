@@ -10,7 +10,7 @@ A free, open-source web application for converting Latin text to traditional Bal
 - **Author**: Doni Wirawan
 - **Language**: Indonesian (id), English (en)
 - **License**: PolyForm Noncommercial 1.0.0 (site); MIT (@aksara-bali npm packages)
-- **Last Updated**: 2026-07-30
+- **Last Updated**: 2026-12-27
 
 ## What This Site Does
 
@@ -28,58 +28,68 @@ is "matur suksma" (ᬫᬢᬸᬭ᭄ ᬲᬸᬓ᭄ᬲ᭄ᬫ).
 ## Pages
 
 ### Core Pages
-- `/` — Main Latin to Balinese script converter (real-time conversion, reverse mode, copy/download/share, word-art PNG export, text-to-speech)
-- `/translate` — Balinese dictionary: search an Indonesian or Balinese word and see its andap, alus singgih, alus sor, and mider forms with Balinese script, built from the Kamus Anggah-Ungguh Kruna Bali–Indonesia
-- `/practice` — Interactive learning: leveled quiz, writing canvas with hand gesture recognition, virtual Balinese keyboard (including the pepet key), script reference
-- `/blog` — Articles about Balinese script, history, culture, linguistics, and how to use the tools
-- `/faq` — Frequently asked questions about Balinese script and the tool
-- `/admin` — Admin dashboard (authentication required)
+- [converter](https://aksarabali.org/): Main Latin to Balinese script converter (real-time conversion, reverse mode, copy/download/share, word-art PNG export, text-to-speech)
+- [translate](https://aksarabali.org/translate/): Balinese dictionary: search an Indonesian or Balinese word and see its andap, alus singgih, alus sor, and mider forms with Balinese script, built from the Kamus Anggah-Ungguh Kruna Bali–Indonesia
+- [aksara](https://aksarabali.org/aksara/): Balinese script chart: all 18 wresastra and 15 swalalita letters, vowels, vowel signs, syllable endings, conjuncts, numbers, punctuation, manuscript abbreviations, sacred letters, Sasak letters, gamelan notation and spelling rules (CC BY-SA 4.0, from Indonesian Wikipedia)
+- [contribute](https://aksarabali.org/contribute/): Community dictionary and quiz: anyone can suggest or edit words, maintainers review them; shows contributors and recent changes
+- [practice](https://aksarabali.org/practice/): Interactive learning: leveled quiz, writing canvas with hand gesture recognition, virtual Balinese keyboard (including the pepet key), script reference
+- [blog](https://aksarabali.org/blog/): Articles about Balinese script, history, culture, linguistics, and how to use the tools
+- [faq](https://aksarabali.org/faq/): Frequently asked questions about Balinese script and the tool
 
 ### Blog Articles — Using the Tools
-- `/blog/balinese-script-generator-online` — What a Balinese script generator is, generator vs translator vs transliterator, sample conversions, saving results
-- `/blog/translate-latin-ke-aksara-bali` — Step-by-step guide to converting Latin text to Balinese script, vowel-sign rules, accuracy tips, reverse direction
-- `/blog/menulis-aksara-bali-online` — Three ways to write Balinese script online (converter, virtual keyboard, handwriting canvas) and how to paste results into other apps
-- `/blog/cara-mengetik-aksara-bali-keyboard` — Typing Balinese on an ordinary QWERTY keyboard: conventions, taling vs pepet, the on-screen script keyboard, reading from a photo
-- `/blog/nama-dalam-aksara-bali` — Writing your name in Balinese script, with Balinese, Indonesian, and foreign name examples and respelling rules
-- `/blog/copy-paste-aksara-bali` — Ready-to-copy Balinese script blocks: greetings, common words, the 18 base letters, numerals, punctuation, and where they paste cleanly
-- `/blog/aksara-bali-untuk-tato-dan-desain` — Preparing Balinese script for tattoos, invitations, and design, plus characters that should not be used decoratively
-- `/blog/menulis-aksara-bali-di-word-canva` — Using Balinese script in Word, Google Docs, Canva, Photoshop, and PowerPoint
-- `/blog/cara-instal-font-aksara-bali` — Installing a Balinese script font on computers and smartphones (fixes □□□ boxes)
-- `/blog/aplikasi-android-aksara-bali-rilis-baru` — The offline Aksara Bali Android app: converter, quizzes, learning
-- `/blog/cara-memakai-kamus-bahasa-bali-online` — Using the online Balinese dictionary: word search, the four speech levels, the sentence helper, the Old Balinese tab, reporting and suggesting words
-- `/blog/pergub-80-2018-aksara-bali-papan-nama` — Bali Governor Regulation 80/2018 (Balinese script above Latin on signs), Balinese Language Month every February since 2019, common sign spelling mistakes and how to check a sign
+- [balinese script generator online](https://aksarabali.org/blog/balinese-script-generator-online/): What a Balinese script generator is, generator vs translator vs transliterator, sample conversions, saving results
+- [translate latin ke aksara bali](https://aksarabali.org/blog/translate-latin-ke-aksara-bali/): Step-by-step guide to converting Latin text to Balinese script, vowel-sign rules, accuracy tips, reverse direction
+- [menulis aksara bali online](https://aksarabali.org/blog/menulis-aksara-bali-online/): Three ways to write Balinese script online (converter, virtual keyboard, handwriting canvas) and how to paste results into other apps
+- [cara mengetik aksara bali keyboard](https://aksarabali.org/blog/cara-mengetik-aksara-bali-keyboard/): Typing Balinese on an ordinary QWERTY keyboard: conventions, taling vs pepet, the on-screen script keyboard, reading from a photo
+- [nama dalam aksara bali](https://aksarabali.org/blog/nama-dalam-aksara-bali/): Writing your name in Balinese script, with Balinese, Indonesian, and foreign name examples and respelling rules
+- [copy paste aksara bali](https://aksarabali.org/blog/copy-paste-aksara-bali/): Ready-to-copy Balinese script blocks: greetings, common words, the 18 base letters, numerals, punctuation, and where they paste cleanly
+- [aksara bali untuk tato dan desain](https://aksarabali.org/blog/aksara-bali-untuk-tato-dan-desain/): Preparing Balinese script for tattoos, invitations, and design, plus characters that should not be used decoratively
+- [menulis aksara bali di word canva](https://aksarabali.org/blog/menulis-aksara-bali-di-word-canva/): Using Balinese script in Word, Google Docs, Canva, Photoshop, and PowerPoint
+- [cara instal font aksara bali](https://aksarabali.org/blog/cara-instal-font-aksara-bali/): Installing a Balinese script font on computers and smartphones (fixes □□□ boxes)
+- [aplikasi android aksara bali rilis baru](https://aksarabali.org/blog/aplikasi-android-aksara-bali-rilis-baru/): The offline Aksara Bali Android app: converter, quizzes, learning
+- [cara memakai kamus bahasa bali online](https://aksarabali.org/blog/cara-memakai-kamus-bahasa-bali-online/): Using the online Balinese dictionary: word search, the four speech levels, the sentence helper, the Old Balinese tab, reporting and suggesting words
+- [pergub 80 2018 aksara bali papan nama](https://aksarabali.org/blog/pergub-80-2018-aksara-bali-papan-nama/): Bali Governor Regulation 80/2018 (Balinese script above Latin on signs), Balinese Language Month every February since 2019, common sign spelling mistakes and how to check a sign
 
 ### Blog Articles — Learning the Script
-- `/blog/daftar-lengkap-aksara-bali` — Complete glyph chart: 18 wreastra letters, 14 swara vowels, 33 wyanjana consonants by articulation (kanthya/talawya/murdhanya/dantya/osthya), pangangge incl. taling vs pepet, ra repa and la lenga, gantungan, numerals, punctuation, and the U+1B00–U+1B7F Unicode block
-- `/blog/ucapan-bahasa-bali-sehari-hari` — Everyday Balinese greetings and phrases with their script, plus a note on speech levels (sor singgih)
-- `/blog/gantungan-gempelan-aksara-bali` — Consonant clusters: gantungan vs gempelan, when adeg-adeg is used instead, and how Unicode encodes stacking
-- `/blog/translate-bahasa-indonesia-ke-bahasa-bali` — Translation vs transliteration, why speech levels (sor singgih) block full automation, and a starter Indonesian–Balinese vocabulary
-- `/blog/anggah-ungguh-basa-bali` — Balinese speech levels (andap, alus singgih, alus sor, mider) with dictionary examples and when to use each
-- `/blog/nama-hari-wuku-sasih-kalender-bali` — The Balinese calendar: saptawara and pancawara day names, the 30 wuku of the 210-day pawukon, the 12 sasih months, purnama and tilem
-- `/blog/cara-belajar-aksara-bali` — Beginner's guide to learning Balinese script
-- `/blog/belajar-hanacaraka-panduan-lengkap` — Memorising the 18 base hanacaraka letters
-- `/blog/pangangge-tanda-vokal-aksara-bali` — Pangangge: the vowel signs that change a letter's sound
-- `/blog/angka-bali-sistem-penomoran-tradisional` — Balinese numerals and the traditional numbering system
+- [daftar lengkap aksara bali](https://aksarabali.org/blog/daftar-lengkap-aksara-bali/): Complete glyph chart: 18 wreastra letters, 14 swara vowels, 33 wyanjana consonants by articulation (kanthya/talawya/murdhanya/dantya/osthya), pangangge incl. taling vs pepet, ra repa and la lenga, gantungan, numerals, punctuation, and the U+1B00–U+1B7F Unicode block
+- [ucapan bahasa bali sehari hari](https://aksarabali.org/blog/ucapan-bahasa-bali-sehari-hari/): Everyday Balinese greetings and phrases with their script, plus a note on speech levels (sor singgih)
+- [gantungan gempelan aksara bali](https://aksarabali.org/blog/gantungan-gempelan-aksara-bali/): Consonant clusters: gantungan vs gempelan, when adeg-adeg is used instead, and how Unicode encodes stacking
+- [translate bahasa indonesia ke bahasa bali](https://aksarabali.org/blog/translate-bahasa-indonesia-ke-bahasa-bali/): Translation vs transliteration, why speech levels (sor singgih) block full automation, and a starter Indonesian–Balinese vocabulary
+- [anggah ungguh basa bali](https://aksarabali.org/blog/anggah-ungguh-basa-bali/): Balinese speech levels (andap, alus singgih, alus sor, mider) with dictionary examples and when to use each
+- [nama hari wuku sasih kalender bali](https://aksarabali.org/blog/nama-hari-wuku-sasih-kalender-bali/): The Balinese calendar: saptawara and pancawara day names, the 30 wuku of the 210-day pawukon, the 12 sasih months, purnama and tilem
+- [cara belajar aksara bali](https://aksarabali.org/blog/cara-belajar-aksara-bali/): Beginner's guide to learning Balinese script
+- [belajar hanacaraka panduan lengkap](https://aksarabali.org/blog/belajar-hanacaraka-panduan-lengkap/): Memorising the 18 base hanacaraka letters
+- [pangangge tanda vokal aksara bali](https://aksarabali.org/blog/pangangge-tanda-vokal-aksara-bali/): Pangangge: the vowel signs that change a letter's sound
+- [angka bali sistem penomoran tradisional](https://aksarabali.org/blog/angka-bali-sistem-penomoran-tradisional/): Balinese numerals and the traditional numbering system
 
 ### Blog Articles — Language and History
-- `/blog/asal-usul-aksara-bali-aji-saka` — Script descent from Brahmi to Balinese, and the Aji Saka legend behind the hanacaraka order
-- `/blog/bahasa-bali-kuno-prasasti` — Old Balinese, the language of Bali's earliest inscriptions (Sukawana A I, 882 CE; Blanjong pillar, 913 CE), with sample words
-- `/blog/kata-bahasa-bali-yang-mulai-punah` — Balinese words falling out of use (dampar, jelan, suklit, kawa-kawa, …) with meanings
-- `/blog/kelengkapan-penjor-galungan` — The parts of a Galungan penjor and what each symbolises, with their names in Balinese script
-- `/blog/rangkaian-hari-raya-nyepi` — The Nyepi sequence (Melasti, Pangrupukan, Nyepi, Ngembak Geni) and Catur Brata Penyepian
-- `/blog/galungan-kuningan-rangkaian-hari-raya` — Galungan and Kuningan: the days from Sugihan to Kuningan with their pawukon dates, meanings, and the next dates (13 and 23 January 2027)
-- `/blog/hari-raya-saraswati-aksara-bali` — Saraswati day (Saniscara Umanis Watugunung): offerings to books and lontar, the goddess's symbols, Banyu Pinaruh to Pagerwesi, next date 29 May 2027
-- `/blog/mengenal-aksara-bali` — History and structure of Balinese script
-- `/blog/aksara-bali-dan-bahasa-sansekerta` — Relationship between Balinese script and Sanskrit
-- `/blog/aksara-murda-huruf-kapital-bali` — Aksara murda: the retroflex letters used for Sanskrit words
-- `/blog/perbedaan-aksara-bali-jawa-latin` — Comparison of Balinese, Javanese, and Latin scripts
-- `/blog/lontar-naskah-kuno-bali` — Lontar palm leaf manuscripts and cultural preservation
-- `/blog/kakawin-epik-sastra-bali-kuno` — Kakawin: classical Old Javanese epic poetry in Bali
-- `/blog/upacara-keagamaan-aksara-bali` — The role of Balinese script in Hindu ceremony
-- `/blog/rerajahan-seni-sakral-aksara-bali` — Rerajahan: sacred script-and-symbol art
-- `/blog/aksara-bali-di-kehidupan-sehari-hari` — Balinese script in modern daily life
-- `/blog/aksara-bali-di-era-digital` — Balinese script in the digital age
-- `/blog/upaya-pelestarian-aksara-bali-digital` — Digital preservation of Balinese script
+- [asal usul aksara bali aji saka](https://aksarabali.org/blog/asal-usul-aksara-bali-aji-saka/): Script descent from Brahmi to Balinese, and the Aji Saka legend behind the hanacaraka order
+- [bahasa bali kuno prasasti](https://aksarabali.org/blog/bahasa-bali-kuno-prasasti/): Old Balinese, the language of Bali's earliest inscriptions (Sukawana A I, 882 CE; Blanjong pillar, 913 CE), with sample words
+- [kata bahasa bali yang mulai punah](https://aksarabali.org/blog/kata-bahasa-bali-yang-mulai-punah/): Balinese words falling out of use (dampar, jelan, suklit, kawa-kawa, …) with meanings
+- [kelengkapan penjor galungan](https://aksarabali.org/blog/kelengkapan-penjor-galungan/): The parts of a Galungan penjor and what each symbolises, with their names in Balinese script
+- [rangkaian hari raya nyepi](https://aksarabali.org/blog/rangkaian-hari-raya-nyepi/): The Nyepi sequence (Melasti, Pangrupukan, Nyepi, Ngembak Geni) and Catur Brata Penyepian
+- [galungan kuningan rangkaian hari raya](https://aksarabali.org/blog/galungan-kuningan-rangkaian-hari-raya/): Galungan and Kuningan: the days from Sugihan to Kuningan with their pawukon dates, meanings, and the next dates (13 and 23 January 2027)
+- [hari raya saraswati aksara bali](https://aksarabali.org/blog/hari-raya-saraswati-aksara-bali/): Saraswati day (Saniscara Umanis Watugunung): offerings to books and lontar, the goddess's symbols, Banyu Pinaruh to Pagerwesi, next date 29 May 2027
+- [mengenal aksara bali](https://aksarabali.org/blog/mengenal-aksara-bali/): History and structure of Balinese script
+- [aksara bali dan bahasa sansekerta](https://aksarabali.org/blog/aksara-bali-dan-bahasa-sansekerta/): Relationship between Balinese script and Sanskrit
+- [aksara murda huruf kapital bali](https://aksarabali.org/blog/aksara-murda-huruf-kapital-bali/): Aksara murda: the retroflex letters used for Sanskrit words
+- [perbedaan aksara bali jawa latin](https://aksarabali.org/blog/perbedaan-aksara-bali-jawa-latin/): Comparison of Balinese, Javanese, and Latin scripts
+- [lontar naskah kuno bali](https://aksarabali.org/blog/lontar-naskah-kuno-bali/): Lontar palm leaf manuscripts and cultural preservation
+- [kakawin epik sastra bali kuno](https://aksarabali.org/blog/kakawin-epik-sastra-bali-kuno/): Kakawin: classical Old Javanese epic poetry in Bali
+- [upacara keagamaan aksara bali](https://aksarabali.org/blog/upacara-keagamaan-aksara-bali/): The role of Balinese script in Hindu ceremony
+- [rerajahan seni sakral aksara bali](https://aksarabali.org/blog/rerajahan-seni-sakral-aksara-bali/): Rerajahan: sacred script-and-symbol art
+- [aksara bali di kehidupan sehari hari](https://aksarabali.org/blog/aksara-bali-di-kehidupan-sehari-hari/): Balinese script in modern daily life
+- [aksara bali di era digital](https://aksarabali.org/blog/aksara-bali-di-era-digital/): Balinese script in the digital age
+- [upaya pelestarian aksara bali digital](https://aksarabali.org/blog/upaya-pelestarian-aksara-bali-digital/): Digital preservation of Balinese script
+
+## Data and Full Text
+
+- [llms-full.txt](https://aksarabali.org/llms-full.txt): The script chart, spelling rules, FAQ and every blog article in one plain-text file
+- [Dictionary data](https://aksarabali.org/data/kamus-bali.json): JSON; fields i = Indonesian, a = andap, s = alus singgih, o = alus sor, m = mider
+- [Dictionary changes](https://aksarabali.org/api/kamus-changes/): JSON; accepted community additions and edits to that data
+- [Old Balinese data](https://aksarabali.org/data/kamus-bali-kuno.json): JSON; k = Old Balinese word, i = Indonesian meaning
+- [Quiz words](https://aksarabali.org/api/words/): JSON; practice words with meaning, category, difficulty and script
+- [Sitemap](https://aksarabali.org/sitemap.xml): Every public page
 
 ## Common Questions
 
@@ -108,7 +118,7 @@ dictionary, not a sentence translator — Balinese speech levels (anggah-ungguh 
 depend on who is being addressed. BASAbali Wiki, Wikipedia Basa Bali, and Wikisource Basa Bali are
 linked there for deeper reference.
 
-**Can I type directly in Balinese script?** Yes — the virtual Balinese keyboard on `/practice`.
+**Can I type directly in Balinese script?** Yes — the on-screen Balinese keyboard is on `/` in reverse mode and on `/practice`.
 
 **Is it safe to use for a tattoo or invitation?** Use it as a starting point, then have a
 Balinese teacher or native speaker verify anything printed permanently. Ritual text deserves
@@ -131,7 +141,7 @@ extra care.
 - Balinese dictionary with speech levels (andap, alus singgih, alus sor, mider), 6,907 entries, plus 436 Old Balinese words
 - Bilingual UI: Indonesian and English
 - Dark mode support
-- MySQL analytics backend (conversion logs, quiz results, writing checks)
+- Community contributions: suggest or edit dictionary entries and quiz words, with review and credit
 
 ## Technical Stack
 
@@ -144,7 +154,7 @@ extra care.
 
 ## Balinese Script Facts
 
-Balinese script (Aksara Bali) is a traditional Brahmic abugida used in Bali, Indonesia. Each consonant inherently carries the vowel /a/, with other vowels written as diacritical marks (pangangge). The script has 47 base consonants, 8 independent vowels, and uses virama (adeg-adeg) for consonant clusters. It was added to Unicode in version 5.0 (2006) at block U+1B00–U+1B7F.
+Balinese script (Aksara Bali) is a traditional Brahmic abugida used in Bali, Indonesia. Each consonant inherently carries the vowel /a/, with other vowels written as diacritical marks (pangangge). The script has 33 consonant letters (18 of them used for modern Balinese), 14 independent vowels, and uses virama (adeg-adeg) for consonant clusters. It was added to Unicode in version 5.0 (2006) at block U+1B00–U+1B7F.
 
 ## Contact
 

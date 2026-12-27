@@ -10,6 +10,7 @@ import {
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageTour from '../../components/PageTour'
+import ContributorCard from '../../components/ContributorCard'
 
 const DASHBOARD_TOUR = [
   { title: { id: 'Dashboard kamu 📊', en: 'Your dashboard 📊' },
@@ -198,6 +199,8 @@ export default function UserDashboard({ locale, setLocale }) {
               </div>
             ))}
           </div>
+
+          <ContributorCard locale={locale} />
 
           {/* Quick links */}
           <h2 style={{ fontSize: '16px', fontWeight: '600', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: '8px' }}><Rocket size={18} /> Fitur</h2>

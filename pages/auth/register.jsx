@@ -10,6 +10,9 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [maintainer, setMaintainer] = useState(false)
+  const [reason, setReason] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [error, setError] = useState('')
@@ -22,13 +25,13 @@ export default function RegisterPage() {
     if (password !== confirm) { setError('Password tidak cocok'); return }
     if (password.length < 6) { setError('Password minimal 6 karakter'); return }
     setLoading(true)
-    const { error: err } = await signUp(email, password)
+    const { error: err } = await signUp(email, password, { displayName, maintainer, reason })
     setLoading(false)
     if (err) {
       setError(err.message)
       return
     }
-    setMessage('Akun berhasil dibuat! Silakan masuk.')
+    setMessage('Akun berhasil dibuat! Silakan masuk.' + (maintainer ? ' Lamaran Anda sebagai pengelola akan ditinjau.' : ''))
   }
 
   return (
@@ -61,6 +64,18 @@ export default function RegisterPage() {
             </div>
           ) : (
             <form onSubmit={handleRegister}>
+              <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px', display: 'grid', gap: 8 }}>
+                <legend style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Daftar sebagai</legend>
+                {[
+                  [false, 'Pendukung', 'Mengusulkan kata dan memperbaiki entri kamus.'],
+                  [true, 'Pengelola', 'Ikut meninjau usulan. Perlu persetujuan admin.'],
+                ].map(([value, label, desc]) => (
+                  <label key={label} style={{ display: 'flex', gap: 10, padding: '10px 12px', cursor: 'pointer', border: `1px solid ${maintainer === value ? 'var(--accent)' : 'var(--line)'}` }}>
+                    <input type="radio" name="role" checked={maintainer === value} onChange={() => setMaintainer(value)} style={{ marginTop: 3 }} />
+                    <span style={{ fontSize: 13, color: 'var(--mute)', lineHeight: 1.45 }}><strong style={{ display: 'block', color: 'var(--ink)', fontSize: 14 }}>{label}</strong>{desc}</span>
+                  </label>
+                ))}
+              </fieldset>
               <input
                 type="email"
                 placeholder="Email"
@@ -74,6 +89,30 @@ export default function RegisterPage() {
                   boxSizing: 'border-box', outline: 'none',
                 }}
               />
+              <input
+                type="text"
+                placeholder={maintainer ? 'Nama tampilan' : 'Nama tampilan (opsional)'}
+                aria-describedby="name-hint"
+                value={displayName}
+                onChange={e => setDisplayName(e.target.value)}
+                required={maintainer}
+                minLength={2}
+                maxLength={40}
+                style={{ width: '100%', padding: '12px 14px', borderRadius: 0, border: '1px solid var(--line)', fontSize: '15px', boxSizing: 'border-box' }}
+              />
+              <p id="name-hint" style={{ fontSize: 12, color: 'var(--mute)', margin: '4px 0 10px' }}>Tampil di halaman kontributor. Email Anda tidak pernah ditampilkan.</p>
+              {maintainer && (
+                <textarea
+                  placeholder="Ceritakan singkat pengalaman Anda dengan bahasa atau aksara Bali"
+                  aria-label="Alasan melamar sebagai pengelola"
+                  value={reason}
+                  onChange={e => setReason(e.target.value)}
+                  required
+                  maxLength={500}
+                  rows={3}
+                  style={{ width: '100%', padding: '12px 14px', borderRadius: 0, border: '1px solid var(--line)', fontSize: '15px', marginBottom: '10px', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }}
+                />
+              )}
               <div style={{ position: 'relative', marginBottom: '10px' }}>
                 <input
                   type={showPassword ? 'text' : 'password'}

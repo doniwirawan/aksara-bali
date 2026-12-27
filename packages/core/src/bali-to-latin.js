@@ -32,6 +32,28 @@ const vowelMarks = {
   'ᬹ': 'uu', // suku ilut
   'ᬾ': 'e',  // taling
   'ᭀ': 'o',  // taling tedung
+  'ᭂ': 'e',  // pepet
+  'ᭃ': 'ö',  // pepet tedung
+  'ᬿ': 'ai', // taling repa
+  'ᭁ': 'au', // taling repa tedung
+  'ᬺ': 're', // guwung macelek
+  'ᬻ': 'rö',
+  'ᬼ': 'le', // gantungan la pepet
+  'ᬽ': 'lö',
+}
+
+// Signs that read the same wherever they stand.
+const signs = {
+  'ᬃ': 'r', // surang
+  'ᬄ': 'h', // bisah
+  'ᬁ': 'ng', // ulu candra, as in ongkara
+  'ᬆ': 'aa', 'ᬈ': 'ii', 'ᬊ': 'uu', 'ᬐ': 'ai',
+  'ᬋ': 're', // ra repa
+  'ᬌ': 'rö',
+  'ᬍ': 'le', // la lenga
+  'ᬎ': 'lö',
+  '᭝': ':', // carik pamungkah
+  '᭠': '-', // pameneng
 }
 
 export function convertBalineseToLatin(balineseText) {
@@ -49,6 +71,10 @@ export function convertBalineseToLatin(balineseText) {
       i++
       continue
     }
+
+    if (signs[currentChar]) { result += signs[currentChar]; i++; continue }
+    // Okara is "au", except in the sacred syllable ong.
+    if (currentChar === 'ᬒ') { result += balineseText[i + 1] === 'ᬁ' ? 'o' : 'au'; i++; continue }
 
     // Digits
     let matched = false

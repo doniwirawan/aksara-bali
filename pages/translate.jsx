@@ -5,6 +5,8 @@ import Footer from '../components/Footer'
 import { Search, Copy, Check, BookOpen, ExternalLink, Info, Plus, Flag } from 'lucide-react'
 import { convertLatinToBalinese } from '../utils/balineseConverter'
 import { createKamus } from '@aksara-bali/kamus'
+import { applyChanges, entryKey } from '../utils/kamusChanges'
+import { useAuth } from '../context/AuthContext'
 
 const BASE = 'https://aksarabali.org'
 
@@ -67,13 +69,17 @@ const T = {
     fNeedId: 'Isi dulu kata bahasa Indonesianya.',
     fNeedBali: 'Isi setidaknya satu bentuk bahasa Bali.',
     fFailed: 'Gagal mengirim. Coba lagi sebentar lagi.',
-    flag: 'Laporkan',
-    flagTitle: 'Laporkan entri ini',
-    flagBody: 'Ada yang keliru pada entri ini? Beri tahu bagian mananya — ejaan, ragam bahasanya, atau artinya. Kamus ini dipindai dari buku cetak, jadi salah baca memang mungkin terjadi.',
-    flagPlaceholder: 'Contoh: bentuk alusnya seharusnya ..., atau artinya bukan ...',
-    flagSubmit: 'Kirim laporan',
-    flagThanks: 'Terima kasih — laporan Anda sudah masuk.',
-    flagNeedNote: 'Tuliskan dulu apa yang keliru.',
+    flag: 'Sunting / laporkan',
+    community: { kontributor: 'Ditambahkan oleh', suntingan: 'Disunting oleh', guest: 'kontributor tanpa nama' },
+    creditAs: 'Usulan ini dicatat atas nama',
+    creditNone: 'akun Anda. Isi nama tampilan di dashboard agar nama Anda tercantum',
+    contribMore: 'Riwayat perubahan dan para kontributor',
+    flagTitle: 'Sunting entri ini',
+    flagBody: 'Perbaiki langsung kolom yang keliru, lalu jelaskan alasannya. Kalau tidak yakin bentuk yang benar, cukup tulis apa yang salah. Pengelola akan meninjau sebelum perubahan tampil.',
+    flagPlaceholder: 'Alasan atau sumber, contoh: salah baca, di kamus cetak tertulis ...',
+    flagSubmit: 'Kirim suntingan',
+    flagThanks: 'Terima kasih! Suntingan Anda menunggu ditinjau.',
+    flagNeedNote: 'Tuliskan dulu alasannya.',
     flagCancel: 'Batal',
     disclaimer: 'Kamus ini disusun otomatis dari sumber cetak, jadi mungkin ada salah baca. Untuk keperluan resmi, cetak, atau upacara, mintalah pemeriksaan penutur asli.',
   },
@@ -127,13 +133,17 @@ const T = {
     fNeedId: 'Please fill in the Indonesian word first.',
     fNeedBali: 'Please provide at least one Balinese form.',
     fFailed: 'Could not send. Please try again shortly.',
-    flag: 'Report',
-    flagTitle: 'Report this entry',
-    flagBody: 'Something wrong with this entry? Tell us which part — the spelling, the register, or the meaning. This dictionary was scanned from print, so misreadings do happen.',
-    flagPlaceholder: 'For example: the alus form should be ..., or the meaning is not ...',
-    flagSubmit: 'Send report',
-    flagThanks: 'Thank you — your report has been received.',
-    flagNeedNote: 'Please describe what is wrong first.',
+    flag: 'Edit / report',
+    community: { kontributor: 'Added by', suntingan: 'Edited by', guest: 'an unnamed contributor' },
+    creditAs: 'This will be credited to',
+    creditNone: 'your account. Set a public name on your dashboard to be listed',
+    contribMore: 'Change history and contributors',
+    flagTitle: 'Edit this entry',
+    flagBody: 'Correct the wrong fields directly, then say why. If you are not sure of the right form, just describe what is wrong. A maintainer reviews every edit before it appears.',
+    flagPlaceholder: 'Reason or source, for example: misread, the printed dictionary says ...',
+    flagSubmit: 'Send edit',
+    flagThanks: 'Thank you! Your edit is waiting for review.',
+    flagNeedNote: 'Please give a reason first.',
     flagCancel: 'Cancel',
     disclaimer: 'This dictionary was parsed automatically from a printed source, so misreadings are possible. For official, printed, or ceremonial use, have a native speaker check it.',
   },
@@ -164,6 +174,8 @@ export default function TranslatePage({ locale, setLocale }) {
   const [formState, setFormState] = useState('idle')
   const [flagFor, setFlagFor] = useState(null)
   const [flagNote, setFlagNote] = useState('')
+  const [flagWords, setFlagWords] = useState({})
+  const { user } = useAuth()
   const [flagState, setFlagState] = useState('idle')
   const [formError, setFormError] = useState('')
   const lang = locale === 'en' ? 'en' : 'id'
@@ -175,9 +187,11 @@ export default function TranslatePage({ locale, setLocale }) {
   }, [])
 
   useEffect(() => {
+    // The printed dictionary still works when the community changes cannot load.
+    const changes = fetch('/api/kamus-changes/').then(r => (r.ok ? r.json() : [])).catch(() => [])
     fetch('/data/kamus-bali.json')
       .then(r => r.json())
-      .then(d => setEntries(d.entries || []))
+      .then(async d => setEntries(applyChanges(d.entries || [], await changes)))
       .catch(() => setEntries([]))
   }, [])
 
@@ -236,8 +250,14 @@ export default function TranslatePage({ locale, setLocale }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          kind: 'flag',
-          indonesian: entry.i,
+          // Changed words make it an edit; a note alone is a report.
+          kind: entryKey(flagWords) === entryKey(entry) ? 'flag' : 'edit',
+          target: entryKey(entry),
+          indonesian: flagWords.i,
+          andap: flagWords.a,
+          singgih: flagWords.s,
+          sor: flagWords.o,
+          mider: flagWords.m,
           note: flagNote,
           reportedEntry: [entry.a, entry.s, entry.o, entry.m].filter(Boolean).join(' / '),
         }),
@@ -249,7 +269,7 @@ export default function TranslatePage({ locale, setLocale }) {
     } catch {
       setFlagState('failed')
     }
-  }, [flagNote])
+  }, [flagNote, flagWords])
 
   const copy = useCallback(async (text, key) => {
     try {
@@ -281,9 +301,9 @@ export default function TranslatePage({ locale, setLocale }) {
         <meta key="og:title" property="og:title" content={pageTitle} />
         <meta key="og:description" property="og:description" content={pageDesc} />
         <meta key="og:type" property="og:type" content="website" />
-        <meta key="og:url" property="og:url" content={`${BASE}/translate`} />
+        <meta key="og:url" property="og:url" content={`${BASE}/translate/`} />
         <meta name="robots" content="index, follow" />
-        <link key="canonical" rel="canonical" href={`${BASE}/translate`} />
+        <link key="canonical" rel="canonical" href={`${BASE}/translate/`} />
       </Head>
 
       <div style={{ minHeight: '100vh', background: bg, color: textColor, fontFamily: 'var(--font-sans)' }}>
@@ -526,6 +546,12 @@ export default function TranslatePage({ locale, setLocale }) {
                       </div>
                     )}
 
+                    {t.community[e.src] && (
+                      <div style={{ fontSize: 12.5, color: mutedColor, margin: '-6px 0 12px', lineHeight: 1.5 }}>
+                        {t.community[e.src]} {e.by || t.community.guest}
+                      </div>
+                    )}
+
                     <div style={{ display: 'grid', gap: 8 }}>
                       {LEVELS.filter(l => e[l.key]).map(l => {
                         const word = e[l.key]
@@ -565,8 +591,22 @@ export default function TranslatePage({ locale, setLocale }) {
                       <div style={{ marginTop: 12, padding: 12, borderRadius: 0, background: 'var(--warn-tint)', border: '1px solid var(--turmeric)' }}>
                         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{t.flagTitle}</div>
                         <p style={{ fontSize: 12.5, color: mutedColor, margin: '0 0 8px', lineHeight: 1.6 }}>{t.flagBody}</p>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 8 }}>
+                          {[['i', t.indonesian], ...LEVELS.map(l => [l.key, l[lang]])].map(([key, label]) => (
+                            <label key={key} style={{ display: 'grid', gap: 3, fontSize: 12.5, color: mutedColor }}>
+                              {label}
+                              <input
+                                value={flagWords[key] || ''}
+                                onChange={ev => setFlagWords(w => ({ ...w, [key]: ev.target.value }))}
+                                maxLength={200}
+                                style={{ width: '100%', padding: '8px 10px', fontSize: 14, borderRadius: 0, border: `1px solid ${borderColor}`, background: cardBg, color: textColor }}
+                              />
+                            </label>
+                          ))}
+                        </div>
                         <textarea
                           value={flagNote}
+                          aria-label={t.flagPlaceholder}
                           onChange={ev => { setFlagNote(ev.target.value); if (flagState === 'need-note') setFlagState('idle') }}
                           placeholder={t.flagPlaceholder}
                           rows={2}
@@ -597,7 +637,7 @@ export default function TranslatePage({ locale, setLocale }) {
                       </div>
                     ) : (
                       <button
-                        onClick={() => { setFlagFor(idx); setFlagNote(''); setFlagState('idle') }}
+                        onClick={() => { setFlagFor(idx); setFlagNote(''); setFlagWords({ i: e.i, a: e.a, s: e.s, o: e.o, m: e.m }); setFlagState('idle') }}
                         style={{
                           marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 5,
                           fontSize: 12, padding: 0, border: 'none', background: 'transparent',
@@ -635,6 +675,7 @@ export default function TranslatePage({ locale, setLocale }) {
             >
               {formOpen ? t.contribClose : t.contribOpen}
             </button>
+            <a href="/contribute/" style={{ color: 'var(--accent)', fontSize: 14, marginLeft: 16 }}>{t.contribMore}</a>
 
             {formOpen && (
               <form onSubmit={submitSuggestion} style={{ marginTop: 16, display: 'grid', gap: 10 }}>
@@ -644,7 +685,7 @@ export default function TranslatePage({ locale, setLocale }) {
                   ['singgih', t.fSinggih, false],
                   ['sor', t.fSor, false],
                   ['mider', t.fMider, false],
-                  ['contributor', t.fName, false],
+                  ...(user ? [] : [['contributor', t.fName, false]]),
                 ].map(([key, label, required]) => (
                   <label key={key} style={{ display: 'grid', gap: 4, fontSize: 13, color: mutedColor }}>
                     {label}{required ? ' *' : ''}
@@ -672,6 +713,12 @@ export default function TranslatePage({ locale, setLocale }) {
                     }}
                   />
                 </label>
+
+                {user && (
+                  <p style={{ fontSize: 13, color: mutedColor, margin: 0 }}>
+                    {t.creditAs} {user.displayName ? <strong style={{ color: textColor }}>{user.displayName}</strong> : <a href="/dashboard/#kontribusi" style={{ color: 'var(--accent)' }}>{t.creditNone}</a>}.
+                  </p>
+                )}
 
                 {/* honeypot */}
                 <input

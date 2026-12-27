@@ -127,7 +127,7 @@ export default function PracticePage({ locale, setLocale }) {
         <meta name="keywords" content="latihan aksara bali, kuis aksara bali, belajar aksara bali, papan ketik bali, balinese script practice" />
         <meta key="og:title" property="og:title" content="Latihan Aksara Bali — Kuis & Papan Ketik" />
         <meta key="og:description" property="og:description" content="Latih menulis aksara Bali dengan kuis, kanvas menggambar, dan papan ketik interaktif." />
-        <link key="canonical" rel="canonical" href="https://aksarabali.org/practice" />
+        <link key="canonical" rel="canonical" href="https://aksarabali.org/practice/" />
       </Head>
 
       <div style={{ minHeight: '100vh', background: bg, color: textColor, fontFamily: 'var(--font-sans)' }}>

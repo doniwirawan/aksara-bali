@@ -1,9 +1,11 @@
 // Public practice-words API — sourced from MySQL (practice_words),
-// with the bundled QUIZ_WORDS list as an offline fallback.
+// with the bundled QUIZ_WORDS list as an offline fallback,
+// plus quiz words contributed by the community.
 //   GET /api/words/                  → all words
 //   GET /api/words/?difficulty=easy  → filter by easy | medium | hard
 // CORS-enabled for mobile/Flutter or web clients.
 import { query } from '../../utils/db'
+import { acceptedQuizWords } from '../../utils/community'
 import { convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
 
 export default async function handler(req, res) {
@@ -32,6 +34,9 @@ export default async function handler(req, res) {
     source = 'bundled'
     words = QUIZ_WORDS.filter(w => !difficulty || w.difficulty === difficulty)
   }
+
+  const extra = await acceptedQuizWords().catch(() => [])
+  words = [...words, ...extra.filter(w => !difficulty || w.difficulty === difficulty)]
 
   const out = words.map(w => ({ ...w, balinese: convertLatinToBalinese(w.latin) }))
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400')

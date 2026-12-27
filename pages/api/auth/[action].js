@@ -1,6 +1,6 @@
 // GET  /api/auth/me        who is signed in
 // POST /api/auth/login     { email, password }
-// POST /api/auth/register  { email, password }
+// POST /api/auth/register  { email, password, displayName?, maintainer?, reason? }
 // POST /api/auth/logout
 // POST /api/auth/forgot    { email }            mails a reset link
 // POST /api/auth/reset     { token, password }
@@ -9,6 +9,7 @@ import { insert, one, query, setting, utc } from '../../../utils/db'
 import {
   allowAttempt, checkPassword, clientIp, endSession, getUser, hashPassword, newToken, publicUser, sha256, startSession,
 } from '../../../utils/auth'
+import { cleanName, NAME_ERROR, NAME_TAKEN } from '../../../utils/community'
 import { sendMail } from '../../../utils/mail'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -35,13 +36,21 @@ const actions = {
   async register(req, res, { email, password }) {
     if (!EMAIL_RE.test(email) || email.length > 200) return fail(res, 400, 'Email tidak valid')
     if (!validPassword(password)) return fail(res, 400, 'Password minimal 6 karakter')
+    const name = cleanName(req.body?.displayName)
+    if (name === undefined) return fail(res, 400, NAME_ERROR)
+    const applying = req.body?.maintainer === true
+    if (applying && !name) return fail(res, 400, 'Pengelola perlu nama tampilan')
     if (!await allowAttempt('register', clientIp(req), 10, 60)) return fail(res, 429, TOO_MANY)
     try {
       await insert('users', {
         id: randomUUID(), email, password_hash: await hashPassword(password), created_at: utc(),
+        display_name: name,
+        // An application only: an admin grants the role.
+        maintainer_reason: applying ? String(req.body?.reason || '').trim().slice(0, 500) : null,
+        maintainer_applied_at: applying ? utc() : null,
       })
     } catch (err) {
-      if (err.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Email sudah terdaftar')
+      if (err.code === 'ER_DUP_ENTRY') return fail(res, 409, /display_name/.test(err.message) ? NAME_TAKEN : 'Email sudah terdaftar')
       throw err
     }
     return res.status(201).json({ ok: true })

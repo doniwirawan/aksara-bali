@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic'
 import { convertLatinToBalinese, QUIZ_WORDS } from '../../utils/balineseConverter'
 import { Check, ArrowLeft, Lock, BookOpen, Keyboard, Trophy, RotateCcw, CheckCircle, XCircle, Volume2, VolumeX, PenLine } from 'lucide-react'
 import BalineseKeyboard from './BalineseKeyboard'
+import QuizWordForm from './QuizWordForm'
+import { apiFetch } from '../../utils/api'
 import { playCorrect, playWrong, playComplete, sfxEnabled, setSfxEnabled } from '../../utils/sfx'
 
 // Canvas answer mode for the writing quiz (webcam/MediaPipe → browser-only).
@@ -109,6 +111,16 @@ export default function QuizMode({ darkMode, locale }) {
   }
   const t = tr[lang]
 
+  // Built-in words plus the ones contributors added.
+  const [words, setWords] = useState(QUIZ_WORDS)
+  useEffect(() => {
+    apiFetch('/api/quiz-words').then(r => (r.ok ? r.json() : [])).then(extra => {
+      const known = new Set(QUIZ_WORDS.map(w => w.latin))
+      const added = extra.filter(w => !known.has(w.latin) && known.add(w.latin))
+      if (added.length) setWords([...QUIZ_WORDS, ...added])
+    }).catch(() => {})
+  }, [])
+
   const [mode, setMode] = useState('reading')
   const [best, setBest] = useState({})
   const [active, setActive] = useState(null)
@@ -150,13 +162,13 @@ export default function QuizMode({ darkMode, locale }) {
   const unlocked = (i) => i === 0 || (best[LEVELS[i - 1].id] || 0) >= PASS
 
   const buildOptions = useCallback((q) => {
-    const others = shuffle(QUIZ_WORDS.map(w => w.latin).filter(l => l !== q.latin))
+    const others = shuffle(words.map(w => w.latin).filter(l => l !== q.latin))
     setOptions(shuffle([q.latin, ...others.slice(0, 3)]))
-  }, [])
+  }, [words])
 
   const startLevel = useCallback((i) => {
     const lv = LEVELS[i]
-    const pool = shuffle(QUIZ_WORDS.filter(w =>
+    const pool = shuffle(words.filter(w =>
       (!lv.diffs || lv.diffs.includes(w.difficulty)) &&
       (!lv.cats || lv.cats.includes(w.category))
     ))
@@ -170,7 +182,7 @@ export default function QuizMode({ darkMode, locale }) {
     setActive(i); setQueue(q); setIdx(0); setCorrect(0)
     setSelected(null); setInput(''); setChecked(false)
     if (q.length) buildOptions(q[0])
-  }, [buildOptions])
+  }, [buildOptions, words])
 
   const answered = mode === 'reading' ? selected !== null : checked
 
@@ -292,6 +304,7 @@ export default function QuizMode({ darkMode, locale }) {
             </button>
           )
         })}
+        <QuizWordForm locale={locale} />
       </div>
     )
   }

@@ -37,3 +37,20 @@ test('keyboard glyphs are all Balinese codepoints', async () => {
   const keys = [...BALINESE_KEYBOARD.groups.flatMap(g => g.keys), ...BALINESE_KEYBOARD.marks.keys]
   for (const k of keys) assert.match(k.char, /^[\u1B00-\u1B7F]+$/, k.label)
 })
+
+test('every keyboard glyph reads back as Latin', async () => {
+  const { BALINESE_KEYBOARD, convertBalineseToLatin } = await import('../src/index.js')
+  const { groups, marks } = BALINESE_KEYBOARD
+  const text = [...groups.flatMap(g => g.keys.map(k => k.char)), ...marks.keys.map(k => 'ᬓ' + k.char)]
+  for (const t of text) assert.doesNotMatch(convertBalineseToLatin(t), /[\u1B00-\u1B7F]/, t)
+})
+
+test('reads finals, pepet and syllabic letters', async () => {
+  const { convertBalineseToLatin: read } = await import('../src/index.js')
+  assert.equal(read('ᬓᬃᬫ'), 'karma')
+  assert.equal(read('ᬭᬸᬫᬄ'), 'rumah')
+  assert.equal(read('ᬋᬫᬄ'), 'remah')
+  assert.equal(read('ᬍᬫᬄ'), 'lemah')
+  assert.equal(read('ᬩᭂᬮᬶ'), 'beli')
+  assert.equal(read('ᬒᬁ'), 'ong')
+})

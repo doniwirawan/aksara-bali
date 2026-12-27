@@ -55,6 +55,9 @@ export const publicUser = (u) => ({
   id: u.id,
   email: u.email,
   admin: !!u.email_confirmed_at && isAdminEmail(u.email),
+  maintainer: u.role === 'maintainer',
+  displayName: u.display_name,
+  maintainerApplied: !!u.maintainer_applied_at,
 })
 
 // The signed-in user for this request, or null.
@@ -62,7 +65,7 @@ export async function getUser(req) {
   const token = req.cookies?.[COOKIE]
   if (!token) return null
   const row = await one(
-    `SELECT u.id, u.email, u.email_confirmed_at FROM sessions s
+    `SELECT u.* FROM sessions s
      JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`,
     [sha256(token), utc()]
   )
@@ -72,6 +75,9 @@ export async function getUser(req) {
 export async function isAdmin(req) {
   return (await getUser(req))?.admin === true
 }
+
+// Maintainers and admins review contributions.
+export const canReview = (user) => !!user && (user.admin || user.maintainer)
 
 // The proxy appends the address it saw, so the last entry is the one we can trust.
 export function clientIp(req) {

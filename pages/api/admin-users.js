@@ -7,11 +7,19 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       return res.status(200).json(await query(`
-        SELECT id, email, created_at, last_sign_in_at, email_confirmed_at,
+        SELECT id, email, display_name, role, maintainer_reason, maintainer_applied_at, created_at, last_sign_in_at, email_confirmed_at,
           (SELECT COUNT(*) FROM conversions c WHERE c.user_id = u.id) AS conversions,
           (SELECT COUNT(*) FROM quiz_results q WHERE q.user_id = u.id) AS quizzes,
           (SELECT COUNT(*) FROM writing_checks w WHERE w.user_id = u.id) AS writings
         FROM users u ORDER BY created_at DESC LIMIT 200`))
+    }
+
+    // Grants or removes the maintainer role; either way the application is settled.
+    if (req.method === 'PUT') {
+      const { id, role } = req.body || {}
+      if (!id || !['supporter', 'maintainer'].includes(role)) return res.status(400).json({ error: 'Missing id or invalid role' })
+      await query('UPDATE users SET role = ?, maintainer_applied_at = NULL WHERE id = ?', [role, String(id)])
+      return res.status(200).json({ success: true })
     }
 
     if (req.method === 'DELETE') {
