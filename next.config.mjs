@@ -10,6 +10,10 @@ const buildRef = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7)
 const nextConfig = {
     trailingSlash: true,
 
+    // Bundled because, loaded natively, the SDK's `import 'node:process'` opens stdin,
+    // which crashes on Hostinger (EEXIST).
+    transpilePackages: ['@modelcontextprotocol/server', '@modelcontextprotocol/core', '@modelcontextprotocol/node'],
+
     env: {
         NEXT_PUBLIC_APP_VERSION: pkg.version,
         NEXT_PUBLIC_BUILD_REF: buildRef,
