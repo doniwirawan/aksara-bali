@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Forms, seen } from '../ReviewQueue'
+import { isReport } from '../../utils/suggestion'
 import SuggestionForm from '../SuggestionForm'
 import { Dialog, Empty, Filters, Head2, day, has, useLoad } from './shared'
 
-const KIND = { add: 'Kata baru', edit: 'Suntingan', flag: 'Laporan', quiz: 'Kata kuis' }
+const KIND = { add: 'Kata baru', edit: 'Suntingan', flag: 'Laporan', quiz: 'Kata kuis', script: 'Laporan konverter' }
 const STATUS = { accepted: ['Diterima', 'is-ok'], rejected: ['Ditolak', 'is-bad'], pending: ['Menunggu', 'is-warn'] }
 
 export default function Suggestions({ report, send }) {
@@ -26,7 +27,7 @@ export default function Suggestions({ report, send }) {
   return (
     <>
       <Head2 title="Usulan kamus" busy={busy} onReload={reload}
-        note={<>Kata, suntingan, dan kata kuis yang diterima langsung tampil di <a href="/translate/">kamus</a> atau <a href="/practice/">latihan</a>. Pengelola meninjau antrean yang sama di <a href="/contribute/">halaman kontribusi</a>.</>} />
+        note={<>Kata, suntingan, dan kata kuis yang diterima langsung tampil di <a href="/translate/">kamus</a> atau <a href="/practice/">latihan</a>. Laporan konverter hanya terlihat di sini dan oleh pengelola; menerimanya tidak mengubah konverter. Pengelola meninjau antrean yang sama di <a href="/contribute/">halaman kontribusi</a>.</>} />
       <Filters search={search} onSearch={setSearch} placeholder="Cari kata atau pengusul" value={status} onChange={setStatus}
         options={[['pending', 'Menunggu', count('pending')], ['accepted', 'Diterima', count('accepted')], ['rejected', 'Ditolak', count('rejected')]]} />
       {!data ? busy && <Empty>Memuat...</Empty> : shown.length === 0 ? <Empty>{search ? 'Tidak ada usulan yang cocok.' : status === 'pending' ? 'Semua usulan sudah ditinjau.' : 'Belum ada usulan di sini.'}</Empty> : (
@@ -44,7 +45,7 @@ export default function Suggestions({ report, send }) {
               <div className="adm-actions">
                 {i.status === 'pending' ? <>
                   <button type="button" className="dash-button" disabled={deciding === i.id} onClick={() => decide(i, 'accepted', seen(i))}>Terima</button>
-                  {i.kind !== 'flag' && <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => setFixing(i)}>Perbaiki</button>}
+                  {!isReport(i.kind) && <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => setFixing(i)}>Perbaiki</button>}
                   <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => decide(i, 'rejected')}>Tolak</button>
                 </> : <button type="button" className="dash-button is-quiet" disabled={deciding === i.id} onClick={() => decide(i, 'pending')}>Batalkan keputusan</button>}
               </div>

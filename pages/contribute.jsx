@@ -7,6 +7,7 @@ import ReviewQueue, { Forms } from '../components/ReviewQueue'
 import { useAuth } from '../context/AuthContext'
 import { errorText } from '../utils/errors'
 import { communityOverview } from '../utils/community'
+import { contributorPath } from '../utils/contributorPath'
 
 const URL = 'https://aksarabali.org/contribute/'
 
@@ -15,7 +16,7 @@ const T = {
     title: 'Kamus ini milik kita bersama',
     lede: 'Siapa pun boleh menambah kata, memperbaiki entri kamus bahasa Bali, dan menambah kata kuis. Setiap usulan ditinjau dulu, lalu langsung tampil dengan nama penyumbangnya.',
     metaTitle: 'Kontribusi untuk Kamus Bahasa Bali | Aksara Bali',
-    suggest: 'Usulkan atau sunting kata', quiz: 'Tambah kata kuis', join: 'Daftar', manage: 'Kelola orang', queue: 'Kelola usulan', mine: 'Usulan saya',
+    suggest: 'Usulkan atau sunting kata', quiz: 'Tambah kata kuis', join: 'Daftar', manage: 'Kelola orang', queue: 'Kelola usulan', mine: 'Halaman saya',
     rolesTitle: 'Cara ikut serta',
     roles: [
       ['Siapa saja', 'Cari kata di kamus, lalu tambahkan yang belum ada atau sunting yang keliru. Tidak perlu akun.'],
@@ -32,7 +33,7 @@ const T = {
     title: 'This dictionary belongs to all of us',
     lede: 'Anyone can add words, correct entries in the Balinese dictionary, and add quiz words. Each suggestion is reviewed, then appears straight away with its contributor’s name.',
     metaTitle: 'Contribute to the Balinese Dictionary | Aksara Bali',
-    suggest: 'Suggest or edit a word', quiz: 'Add a quiz word', join: 'Register', manage: 'Manage people', queue: 'Manage suggestions', mine: 'My suggestions',
+    suggest: 'Suggest or edit a word', quiz: 'Add a quiz word', join: 'Register', manage: 'Manage people', queue: 'Manage suggestions', mine: 'My page',
     rolesTitle: 'Ways to take part',
     roles: [
       ['Anyone', 'Search the dictionary, then add what is missing or edit what is wrong. No account needed.'],
@@ -77,7 +78,7 @@ export default function ContributePage({ locale, setLocale, overview }) {
         <ul style={list}>
           {people.map(p => (
             <li key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderTop: '1px solid var(--line)', fontSize: 15 }}>
-              <span style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{p.name}</span>
+              <span style={{ fontWeight: 600, overflowWrap: 'anywhere' }}><a href={contributorPath(p.name)} style={{ color: 'var(--link)' }}>{p.name}</a></span>
               <span style={{ color: 'var(--mute)', whiteSpace: 'nowrap' }}>{p.accepted} {t.accepted}</span>
             </li>
           ))}
@@ -110,7 +111,7 @@ export default function ContributePage({ locale, setLocale, overview }) {
             <a href="/translate/" data-track="contribute-suggest" style={{ ...cta, background: 'var(--red)', color: '#fff' }}>{t.suggest}</a>
             <a href="/practice/#tambah-kuis" data-track="contribute-quiz" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.quiz}</a>
             {!user && <a href="/auth/register/" data-track="contribute-register" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.join}</a>}
-            {user && <a href="/dashboard/#kontribusi" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.mine}</a>}
+            {user && <a href={user.displayName ? contributorPath(user.displayName) : '/dashboard/#kontribusi'} style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.mine}</a>}
             {isAdmin && <a href="/admin/?tab=users" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.manage}</a>}
             {isAdmin && <a href="/admin/?tab=kamus" style={{ ...cta, border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>{t.queue}</a>}
           </div>
@@ -143,7 +144,7 @@ export default function ContributePage({ locale, setLocale, overview }) {
               <ul style={list}>
                 {overview.recent.map(c => (
                   <li key={c.id} style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 15, lineHeight: 1.6, overflowWrap: 'anywhere' }}>
-                    <strong>{c.name || (c.guest ? t.guest(c.guest) : t.anon)}</strong> {t.kind[c.kind]} <strong>{c.indonesian}</strong>
+                    <strong>{c.name ? <a href={contributorPath(c.name)} style={{ color: 'inherit' }}>{c.name}</a> : (c.guest ? t.guest(c.guest) : t.anon)}</strong> {t.kind[c.kind]} <strong>{c.indonesian}</strong>
                     {c.kind !== 'flag' && <div><Forms item={c} /></div>}
                     {c.kind !== 'add' && c.reported_entry && <div style={{ color: 'var(--mute)' }}>{t.before}: {c.reported_entry}</div>}
                     <div style={{ color: 'var(--mute)', fontSize: 13 }}>

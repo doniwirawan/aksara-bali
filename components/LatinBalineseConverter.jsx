@@ -26,6 +26,7 @@ import { useEmailGate } from './EmailGate'
 import { speak, canSpeak } from '../utils/speak'
 import { errorText } from '../utils/errors'
 import { convertBalineseToLatin } from '../utils/balineseToLatin'
+import ReportScript from './ReportScript'
 import BalineseKeyboard from './practice/BalineseKeyboard'
 import {
     Page, Workbench, BenchSeam, BenchPane, BenchInput, BenchOutput, BenchTools,
@@ -1314,6 +1315,7 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                 </BenchPane>
             </Workbench>
 
+            {outputValue && <ReportScript key={isReverseMode ? 'rev' : 'fwd'} text={inputValue} convert={isReverseMode ? convertBalineseToLatin : convertToBalinese} locale={locale} />}
             {problem && (
                 <p role="alert" className="bench-note" style={{ marginTop: 12, color: 'var(--danger)' }}>{errorText(problem, locale)}</p>
             )}

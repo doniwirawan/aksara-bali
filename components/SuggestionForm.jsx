@@ -2,20 +2,20 @@ import { useState } from 'react'
 import { DIFFICULTIES, QUIZ_CATEGORIES } from '../utils/quizCategories'
 
 const T = {
-  id: { indonesian: 'Bahasa Indonesia', andap: 'Andap', singgih: 'Alus singgih', sor: 'Alus sor', mider: 'Mider', word: 'Kata Bali', meaning: 'Arti', note: 'Catatan', category: 'Kategori', difficulty: 'Tingkat', cancel: 'Batal', busy: 'Menyimpan...', level: { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' } },
-  en: { indonesian: 'Indonesian', andap: 'Andap', singgih: 'Alus singgih', sor: 'Alus sor', mider: 'Mider', word: 'Balinese word', meaning: 'Meaning', note: 'Note', category: 'Category', difficulty: 'Level', cancel: 'Cancel', busy: 'Saving...', level: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
+  id: { indonesian: 'Bahasa Indonesia', andap: 'Andap', singgih: 'Alus singgih', sor: 'Alus sor', mider: 'Mider', word: 'Kata Bali', meaning: 'Arti', note: 'Catatan', right: 'Seharusnya', category: 'Kategori', difficulty: 'Tingkat', cancel: 'Batal', busy: 'Menyimpan...', level: { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' } },
+  en: { indonesian: 'Indonesian', andap: 'Andap', singgih: 'Alus singgih', sor: 'Alus sor', mider: 'Mider', word: 'Balinese word', meaning: 'Meaning', note: 'Note', right: 'Should be', category: 'Category', difficulty: 'Level', cancel: 'Cancel', busy: 'Saving...', level: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
 }
 
 // Edits the text of one suggestion: its contributor's own, or a reviewer's correction.
 export default function SuggestionForm({ item, locale, action, withNote, onSave, onCancel }) {
   const t = T[locale === 'en' ? 'en' : 'id']
   const quiz = item.kind === 'quiz'
-  const names = item.kind === 'flag' ? [] : quiz ? ['andap', 'indonesian'] : ['indonesian', 'andap', 'singgih', 'sor', 'mider']
+  const names = item.kind === 'flag' ? [] : item.kind === 'script' ? ['andap'] : quiz ? ['andap', 'indonesian'] : ['indonesian', 'andap', 'singgih', 'sor', 'mider']
   if (withNote) names.push('note')
   const [form, setForm] = useState(() => Object.fromEntries([...names, ...(quiz ? ['category', 'difficulty'] : [])].map(n => [n, item[n] || ''])))
   const [busy, setBusy] = useState(false)
   const set = (name) => (e) => setForm({ ...form, [name]: e.target.value })
-  const label = (n) => (quiz && n === 'andap' ? t.word : quiz && n === 'indonesian' ? t.meaning : t[n])
+  const label = (n) => (item.kind === 'script' && n === 'andap' ? t.right : quiz && n === 'andap' ? t.word : quiz && n === 'indonesian' ? t.meaning : t[n])
 
   return (
     <form className="dash-form" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onSave(form); setBusy(false) }}>

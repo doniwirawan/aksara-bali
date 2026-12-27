@@ -3,11 +3,12 @@ import { BookOpen } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../utils/api'
 import { responseError } from '../utils/errors'
+import { contributorPath } from '../utils/contributorPath'
 import SuggestionForm from './SuggestionForm'
 
 const T = {
   id: {
-    title: 'Kontribusi', name: 'Nama tampilan', nameHint: 'Tampil di halaman kontributor. Kosongkan untuk tetap anonim. Email Anda tidak pernah ditampilkan.',
+    title: 'Kontribusi', name: 'Nama tampilan', page: 'Buka halaman publik Anda', nameHint: 'Menjadi nama halaman publik Anda. Kosongkan untuk tetap anonim. Email Anda tidak pernah ditampilkan.',
     save: 'Simpan', saved: 'Tersimpan.',
     supporter: 'Anda terdaftar sebagai pendukung.', maintainer: 'Anda pengelola: Anda bisa meninjau usulan.', review: 'Tinjau usulan',
     applied: 'Lamaran Anda sebagai pengelola sedang menunggu persetujuan admin.',
@@ -17,7 +18,7 @@ const T = {
     status: { pending: 'menunggu', accepted: 'diterima', rejected: 'ditolak' },
   },
   en: {
-    title: 'Contributions', name: 'Public name', nameHint: 'Shown on the contributors page. Leave empty to stay anonymous. Your email is never shown.',
+    title: 'Contributions', name: 'Public name', page: 'Open your public page', nameHint: 'The name of your public page. Leave empty to stay anonymous. Your email is never shown.',
     save: 'Save', saved: 'Saved.',
     supporter: 'You are registered as a supporter.', maintainer: 'You are a maintainer: you can review suggestions.', review: 'Review suggestions',
     applied: 'Your maintainer application is waiting for the admin.',
@@ -31,7 +32,7 @@ const T = {
 const field = { width: '100%', padding: '10px 12px', fontSize: 15, borderRadius: 0, border: '1px solid var(--line)', background: 'var(--ground)', color: 'var(--ink)', fontFamily: 'inherit' }
 const button = { padding: '10px 16px', fontSize: 14, fontWeight: 600, borderRadius: 0, border: 0, background: 'var(--accent)', color: '#fff', cursor: 'pointer' }
 
-export default function ContributorCard({ locale }) {
+export default function ContributorCard({ locale, onPage }) {
   const { user, setUser, isReviewer } = useAuth()
   const t = T[locale === 'en' ? 'en' : 'id']
   const [name, setName] = useState(user.displayName || '')
@@ -72,6 +73,7 @@ export default function ContributorCard({ locale }) {
       <p style={muted}>
         {isReviewer ? t.maintainer : user.maintainerApplied ? t.applied : t.supporter}
         {isReviewer && <> <a href="/contribute/#tinjau" style={{ color: 'var(--accent)' }}>{t.review}</a></>}
+        {user.displayName && !onPage && <> <a href={contributorPath(user.displayName)} style={{ color: 'var(--accent)' }}>{t.page}</a></>}
       </p>
 
       <form onSubmit={save} style={{ display: 'grid', gap: 10, margin: '16px 0 20px', maxWidth: 460 }}>

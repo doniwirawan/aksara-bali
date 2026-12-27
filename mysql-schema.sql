@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS practice_words (
 
 CREATE TABLE IF NOT EXISTS dictionary_suggestions (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  kind VARCHAR(10) NOT NULL DEFAULT 'add' COMMENT 'add | edit | flag | quiz (andap = word, indonesian = meaning)',
+  kind VARCHAR(10) NOT NULL DEFAULT 'add' COMMENT 'add | edit | flag | quiz (andap = word, indonesian = meaning) | script (report: indonesian = input, reported_entry = output, andap = correct)',
   entry_id BIGINT,
   indonesian VARCHAR(200) NOT NULL,
   andap VARCHAR(200),

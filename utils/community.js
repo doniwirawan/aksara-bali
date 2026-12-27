@@ -5,7 +5,8 @@ import { query } from './db'
 export function cleanName(value) {
   const name = String(value ?? '').normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim()
   if (!name) return null
-  return name.length < 2 || name.length > 40 || /@|:\/\/|www\./i.test(name) ? undefined : name
+  // The name is also the address of its page, so no characters that mean something in a URL.
+  return name.length < 2 || name.length > 40 || /[@/\\?#%]|www\./i.test(name) || !/\p{L}/u.test(name) ? undefined : name
 }
 
 const WORDS = 's.id, s.kind, s.indonesian, s.andap, s.singgih, s.sor, s.mider'
@@ -25,12 +26,26 @@ export function acceptedQuizWords() {
     WHERE status = 'accepted' AND kind = 'quiz' ORDER BY reviewed_at, id`)
 }
 
-// Emails and unreviewed text never leave through here.
+// One person's public page: their role and accepted words. Emails and unreviewed text
+// never leave through here either.
+export async function contributorPage(name) {
+  const [person] = await query('SELECT id, display_name AS name, role, created_at FROM users WHERE display_name = ?', [name])
+  if (!person) return null
+  const [words, [count], [reviews]] = await Promise.all([
+    query(`SELECT ${WORDS}, s.reported_entry, s.reviewed_at FROM dictionary_suggestions s
+      WHERE s.user_id = ? AND s.status = 'accepted' AND s.kind <> 'script' ORDER BY s.reviewed_at DESC, s.id DESC LIMIT 200`, [person.id]),
+    query("SELECT COUNT(*) AS n FROM dictionary_suggestions WHERE user_id = ? AND status = 'accepted' AND kind <> 'script'", [person.id]),
+    query('SELECT COUNT(*) AS n FROM dictionary_suggestions WHERE reviewed_by = ?', [person.id]),
+  ])
+  return { name: person.name, maintainer: person.role === 'maintainer', since: person.created_at, words, accepted: count.n, reviewed: reviews.n }
+}
+
+// Emails, unreviewed text and reports about converted text never leave through here.
 export async function communityOverview() {
   const [people, recent, [counts]] = await Promise.all([
     query(`
       SELECT u.display_name AS name, u.role, COUNT(s.id) AS accepted
-      FROM users u LEFT JOIN dictionary_suggestions s ON s.user_id = u.id AND s.status = 'accepted'
+      FROM users u LEFT JOIN dictionary_suggestions s ON s.user_id = u.id AND s.status = 'accepted' AND s.kind <> 'script'
       WHERE u.display_name IS NOT NULL
       GROUP BY u.id, u.display_name, u.role, u.created_at
       ORDER BY accepted DESC, u.created_at LIMIT 200`),
@@ -39,8 +54,8 @@ export async function communityOverview() {
         NULLIF(s.contributor, '') AS guest, r.display_name AS reviewer
       FROM dictionary_suggestions s
       LEFT JOIN users u ON u.id = s.user_id LEFT JOIN users r ON r.id = s.reviewed_by
-      WHERE s.status = 'accepted' ORDER BY s.reviewed_at DESC, s.id DESC LIMIT 50`),
-    query(`SELECT COALESCE(SUM(status = 'accepted'), 0) AS accepted, COALESCE(SUM(status = 'pending'), 0) AS pending
+      WHERE s.status = 'accepted' AND s.kind <> 'script' ORDER BY s.reviewed_at DESC, s.id DESC LIMIT 50`),
+    query(`SELECT COALESCE(SUM(status = 'accepted' AND kind <> 'script'), 0) AS accepted, COALESCE(SUM(status = 'pending'), 0) AS pending
       FROM dictionary_suggestions`),
   ])
   return {

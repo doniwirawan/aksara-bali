@@ -1,5 +1,5 @@
 import { insert, one, pick, query, update, utc } from '../../utils/db'
-import { WORD_FIELDS, checkSuggestion, clean } from '../../utils/suggestion'
+import { WORD_FIELDS, checkSuggestion, clean, isReport } from '../../utils/suggestion'
 import { countApi } from '../../utils/apiUsage'
 import { apiError } from '../../utils/errors'
 import { allowAttempt, canReview, clientIp, getUser } from '../../utils/auth'
@@ -17,7 +17,7 @@ function cleanTarget(v) {
 
 async function suggest(req, res) {
   const body = req.body || {}
-  const kind = ['flag', 'edit', 'quiz'].includes(body.kind) ? body.kind : 'add'
+  const kind = ['flag', 'edit', 'quiz', 'script'].includes(body.kind) ? body.kind : 'add'
   const target = kind === 'edit' ? cleanTarget(body.target) : null
   const { error, fields } = checkSuggestion(kind, body)
   if (error) return res.status(400).json(apiError(error))
@@ -37,7 +37,7 @@ async function suggest(req, res) {
   return res.status(201).json({ ok: true })
 }
 
-// Anyone may add a word or quiz word, edit an entry or flag one. Maintainers and admins
+// Anyone may add a word or quiz word, edit an entry, flag one or report converted text. Maintainers and admins
 // review; an accepted add, edit or quiz word is live at once.
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
       // Reviewers may correct the text while accepting it; the note stays the contributor's.
       const { note, ...changes } = pick(req.body, WORD_FIELDS)
       let corrected = {}
-      if (Object.keys(changes).length && row.kind !== 'flag') {
+      if (Object.keys(changes).length && !isReport(row.kind)) {
         // Later edits refer to an accepted entry by its text, so that must not change.
         if (row.status !== 'pending' || status !== 'accepted') return res.status(400).json(apiError('invalid'))
         const { error, fields } = checkSuggestion(row.kind, { ...row, ...changes })

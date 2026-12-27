@@ -5,6 +5,12 @@ import { Eye, EyeOff, MousePointer2, Hand, Undo2, Trash2, Check, Camera, AlertTr
 
 const CANVAS_W = 800
 const CANVAS_H = 500
+// The sheet stays light in dark mode, so ink and guide colours are fixed, not themed.
+const PAPER = '#FBF8F1'
+const INK = '#17140F'
+
+// Letters side by side in `text`: a letter after an adeg-adeg hangs below the one before.
+const lettersAcross = (text) => (text.match(/(?<!\u1B44)[\u1B05-\u1B33\u1B45-\u1B4B\u1B50-\u1B59]/g) || ['']).length
 
 // ── Gesture-writing state machine config (easy to tweak) ───────────────────
 const START_CONFIRM_FRAMES = 3          // consecutive write-pose frames before a stroke starts
@@ -88,7 +94,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       modeMouse: 'Mouse / Sentuh', modeGesture: 'Gerakan Tangan', loadingMp: 'Memuat MediaPipe...',
       gesturePoint: 'Menggambar', gesturePalm: 'Menghapus', gesturePinch: 'Mengangkat pena', gestureNone: 'Tidak ada gesture',
       placeholder: 'Gambar aksara Bali di sini', startGesture: 'Klik "Gerakan Tangan" untuk mulai',
-      undo: 'Urung', clear: 'Bersihkan', check: 'Cek Tulisan',
+      undo: 'Urungkan', clear: 'Bersihkan', color: 'Warna tinta', size: 'Tebal tinta', black: 'Hitam', red: 'Merah', blue: 'Biru', green: 'Hijau', yellow: 'Kuning', full: 'Layar penuh', exitFull: 'Keluar layar penuh', hint: 'Lihat petunjuk', hideHint: 'Tutup petunjuk', check: 'Cek Tulisan',
       showGuide: 'Tampilkan pola', hideGuide: 'Sembunyikan pola',
       precision: 'Presisi:', coverage: 'Cakupan:', tryAgain: 'Coba lagi',
       guide1: 'Tunjuk → menggambar', guide2: 'Telapak terbuka → menghapus', guide3: 'Cubit → angkat pena',
@@ -103,7 +109,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       modeMouse: 'Mouse / Touch', modeGesture: 'Hand Gesture', loadingMp: 'Loading MediaPipe...',
       gesturePoint: 'Drawing', gesturePalm: 'Erasing', gesturePinch: 'Lifting pen', gestureNone: 'No gesture',
       placeholder: 'Draw Balinese script here', startGesture: 'Click "Hand Gesture" to start',
-      undo: 'Undo', clear: 'Clear', check: 'Check Writing',
+      undo: 'Undo', clear: 'Clear', color: 'Ink colour', size: 'Ink thickness', black: 'Black', red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow', full: 'Full screen', exitFull: 'Leave full screen', hint: 'Show a hint', hideHint: 'Hide the hint', check: 'Check Writing',
       showGuide: 'Show guide', hideGuide: 'Hide guide',
       precision: 'Precision:', coverage: 'Coverage:', tryAgain: 'Try again',
       guide1: 'Point → draw', guide2: 'Open palm → erase', guide3: 'Pinch → lift pen',
@@ -135,15 +141,17 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   const [mode, setMode] = useState('mouse') // 'mouse' | 'gesture'
   const [status, setStatus] = useState('idle') // 'idle' | 'loading' | 'ready' | 'error'
   const [gesture, setGesture] = useState('none')
-  const [strokeColor, setStrokeColor] = useState('#17140F')
-  const [strokeWidth, setStrokeWidth] = useState(4)
+  const [strokeColor, setStrokeColor] = useState(INK)
+  const [strokeWidth, setStrokeWidth] = useState(6)
   const [errorCode, setErrorCode] = useState('')
   const [isDrawingMouse, setIsDrawingMouse] = useState(false)
   const [checkResult, setCheckResult] = useState(null) // null | { status, score, precision, recall, message }
   const [hwrResult, setHwrResult] = useState(null) // null | { recognized, matched }
   // In a quiz we must NOT reveal the answer, so the reference aksara starts hidden.
   const [showRef, setShowRef] = useState(!quizMode)
-  const [showOverlay, setShowOverlay] = useState(true) // faint aksara guide on the canvas
+  // Faint aksara guide on the canvas. In a quiz it is a hint, shown only when asked for.
+  const [showOverlay, setShowOverlay] = useState(!quizMode)
+  const [inkCount, setInkCount] = useState(0) // strokes on the sheet
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [loadProgress, setLoadProgress] = useState(0) // MediaPipe init progress 0..100
   const currentPathRef = useRef([])
@@ -163,7 +171,14 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   }
 
   const drawStroke = (ctx, stroke) => {
-    if (stroke.length < 2) return
+    if (!stroke.length) return
+    if (stroke.length === 1) { // a tap leaves a dot
+      ctx.beginPath()
+      ctx.fillStyle = stroke[0].color
+      ctx.arc(stroke[0].x, stroke[0].y, stroke[0].width / 2, 0, Math.PI * 2)
+      ctx.fill()
+      return
+    }
     ctx.beginPath()
     ctx.strokeStyle = stroke[0].color
     ctx.lineWidth = stroke[0].width
@@ -192,6 +207,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
     applyDrawTransform(ctx)
     ctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
     strokesRef.current.forEach(stroke => drawStroke(ctx, stroke))
+    setInkCount(strokesRef.current.length)
   }, [])
 
   const clearCanvas = useCallback(() => {
@@ -431,59 +447,40 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   // Keep a ref to the latest checkDrawing so the gesture loop can auto-score
   useEffect(() => { checkDrawingRef.current = checkDrawing }, [checkDrawing])
 
-  // Mouse / touch drawing
+  // Mouse, touch and pen drawing. The pointer is captured, so a stroke that runs off
+  // the sheet carries on when it comes back.
   const getCanvasPos = (e) => {
     const rect = canvasRef.current.getBoundingClientRect()
-    const scaleX = CANVAS_W / rect.width
-    const scaleY = CANVAS_H / rect.height
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY,
-    }
+    return { x: (e.clientX - rect.left) * CANVAS_W / rect.width, y: (e.clientY - rect.top) * CANVAS_H / rect.height }
   }
 
-  const startDraw = useCallback((e) => {
-    if (mode !== 'mouse') return
+  const startDraw = (e) => {
+    if (mode !== 'mouse' || !e.isPrimary || e.button !== 0) return
     e.preventDefault()
+    canvasRef.current.setPointerCapture(e.pointerId)
+    currentPathRef.current = [{ ...getCanvasPos(e), t: Date.now(), color: strokeColor, width: strokeWidth }]
     setIsDrawingMouse(true)
-    const pos = getCanvasPos(e)
-    currentPathRef.current = [{ ...pos, t: Date.now(), color: strokeColor, width: strokeWidth }]
-    const ctx = getCtx()
-    ctx.beginPath()
-    ctx.moveTo(pos.x, pos.y)
-  }, [mode, strokeColor, strokeWidth])
+    setCheckResult(null)
+  }
 
-  const draw = useCallback((e) => {
-    if (mode !== 'mouse' || !isDrawingMouse) return
-    e.preventDefault()
-    const pos = getCanvasPos(e)
+  const draw = (e) => {
+    if (!isDrawingMouse || !e.isPrimary) return
     const path = currentPathRef.current
-    path.push({ ...pos, t: Date.now(), color: strokeColor, width: strokeWidth })
+    // Browsers merge fast moves into one event; the points in between keep curves round.
+    const moves = e.nativeEvent.getCoalescedEvents?.() || []
+    for (const m of moves.length ? moves : [e]) path.push({ ...getCanvasPos(m), t: Date.now(), color: strokeColor, width: strokeWidth })
     const ctx = getCtx()
-    ctx.strokeStyle = strokeColor
-    ctx.lineWidth = strokeWidth
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    if (path.length >= 3) {
-      const prev = path[path.length - 2]
-      const mid = { x: (prev.x + pos.x) / 2, y: (prev.y + pos.y) / 2 }
-      ctx.quadraticCurveTo(prev.x, prev.y, mid.x, mid.y)
-    } else {
-      ctx.lineTo(pos.x, pos.y)
-    }
-    ctx.stroke()
-  }, [mode, isDrawingMouse, strokeColor, strokeWidth])
+    redrawAll()
+    drawStroke(ctx, path)
+  }
 
-  const endDraw = useCallback(() => {
+  const endDraw = () => {
     if (!isDrawingMouse) return
     setIsDrawingMouse(false)
-    if (currentPathRef.current.length > 1) {
-      strokesRef.current.push([...currentPathRef.current])
-    }
+    strokesRef.current.push(currentPathRef.current)
     currentPathRef.current = []
-  }, [isDrawingMouse])
+    redrawAll()
+  }
 
   // MediaPipe Hands setup — uses manual RAF loop (no camera_utils dependency)
   const initGestureMode = useCallback(async () => {
@@ -882,8 +879,15 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   const border = darkMode ? '#333' : 'var(--line)'
   const textColor = 'var(--ink)'
 
-  const COLORS = ['#17140F', '#B4232B', '#2B5C9E', '#2F7D4A', '#E2A41C']
-  const WIDTHS = [2, 4, 7, 12]
+  const COLORS = [[INK, ct.black], ['#B4232B', ct.red], ['#2B5C9E', ct.blue], ['#2F7D4A', ct.green], ['#E2A41C', ct.yellow]]
+  const WIDTHS = [3, 6, 10, 16]
+  const wipe = () => { clearCanvas(); setCheckResult(null); setHwrResult(null) }
+
+  // Fills the sheet's width for long words and its height for short ones.
+  const guideSize = `min(${Math.round(84 / (lettersAcross(referenceBalinese || '') * 1.15))}cqw, 42cqh)`
+  // The cursor is the brush itself: its colour and size, ringed to show on any ink.
+  const dot = strokeWidth / 2 + 1
+  const brushCursor = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='${dot + 1}' fill='${strokeColor}' stroke='white' stroke-width='1.5'/></svg>`)}") 12 12, crosshair`
 
   // Icon-button style for the fullscreen floating toolbar
   const fsToolBtn = {
@@ -914,7 +918,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
           position: 'relative',
         }}>
           <button
-            onClick={() => setShowRef(v => !v)}
+            onClick={() => { setShowRef(!showRef); setShowOverlay(!showRef) }}
             style={{
               position: 'absolute', top: '8px', right: '10px',
               padding: '3px 10px', borderRadius: 0, fontSize: '11px',
@@ -1009,11 +1013,11 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
         height: isFullscreen ? '100%' : 'auto',
         maxWidth: '100%',
         aspectRatio: `${CANVAS_W}/${CANVAS_H}`,
-        borderRadius: isFullscreen ? 0 : '12px',
+        borderRadius: 0,
         overflow: 'hidden',
         border: isFullscreen ? 'none' : `2px solid ${border}`,
-        background: '#fff',
-        cursor: mode === 'mouse' ? 'crosshair' : 'none',
+        background: PAPER,
+        cursor: mode === 'mouse' ? brushCursor : 'none',
         containerType: 'size',
       }}>
         {/* Layer 1 (bottom): webcam feed — mirrored via CSS */}
@@ -1035,13 +1039,10 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
           width={CANVAS_W * DRAW_SCALE}
           height={CANVAS_H * DRAW_SCALE}
           style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 5, touchAction: 'none' }}
-          onMouseDown={startDraw}
-          onMouseMove={draw}
-          onMouseUp={endDraw}
-          onMouseLeave={endDraw}
-          onTouchStart={startDraw}
-          onTouchMove={draw}
-          onTouchEnd={endDraw}
+          onPointerDown={startDraw}
+          onPointerMove={draw}
+          onPointerUp={endDraw}
+          onPointerCancel={endDraw}
         />
 
         {/* Layer 3 (top): hand landmark overlay — transparent, pointer-events disabled */}
@@ -1060,23 +1061,23 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
         {/* Aksara guide watermark — toggleable, shown in BOTH mouse and gesture modes.
             zIndex 4 keeps it above the webcam (2) but below the drawing (5). */}
         {referenceBalinese
-          ? (showOverlay && showRef && (
+          ? (showOverlay && (
               <div style={{
                 position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 pointerEvents: 'none', zIndex: 4,
-                opacity: mode === 'gesture' ? 0.3 : 0.15,
+                opacity: mode === 'gesture' ? 0.35 : 0.2,
                 transition: 'opacity 0.3s',
               }}>
-                <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: 'min(11cqw, 26cqh)', lineHeight: 1, whiteSpace: 'nowrap', color: mode === 'gesture' ? '#fff' : 'var(--mute)' }}>{referenceBalinese}</span>
+                <span style={{ fontFamily: '"Noto Sans Balinese", serif', fontSize: guideSize, lineHeight: 1, whiteSpace: 'nowrap', color: mode === 'gesture' ? '#fff' : INK }}>{referenceBalinese}</span>
               </div>
             ))
-          : (mode === 'mouse' && (
+          : (mode === 'mouse' && !inkCount && !isDrawingMouse && (
               <div style={{
                 position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 pointerEvents: 'none', zIndex: 1,
-                opacity: 0.5, fontSize: '14px', color: 'var(--mute)',
+                fontSize: '15px', color: '#6B6457',
               }}>
                 {ct.placeholder}
               </div>
@@ -1133,7 +1134,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
         {/* Fullscreen toggle */}
         <button
           onClick={toggleFullscreen}
-          aria-label={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
+          aria-label={isFullscreen ? ct.exitFull : ct.full}
           style={{
             position: 'absolute', top: '10px', right: '10px', zIndex: 13,
             width: '36px', height: '36px', borderRadius: 0,
@@ -1153,8 +1154,8 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
             background: 'rgba(20,20,30,0.82)', padding: '10px 14px', borderRadius: 0,
           }}>
             <div style={{ display: 'flex', gap: '6px' }}>
-              {COLORS.map(c => (
-                <button key={c} onClick={() => setStrokeColor(c)} aria-label={`Warna ${c}`} style={{
+              {COLORS.map(([c, name]) => (
+                <button key={c} onClick={() => setStrokeColor(c)} aria-label={name} aria-pressed={strokeColor === c} style={{
                   width: '24px', height: '24px', borderRadius: 0, background: c, cursor: 'pointer',
                   border: strokeColor === c ? '3px solid #fff' : '2px solid rgba(255,255,255,0.35)',
                 }} />
@@ -1162,12 +1163,12 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
               {WIDTHS.map(w => (
-                <button key={w} onClick={() => setStrokeWidth(w)} aria-label={`Tebal ${w}`} style={{
+                <button key={w} onClick={() => setStrokeWidth(w)} aria-label={`${ct.size} ${w}`} aria-pressed={strokeWidth === w} style={{
                   width: '28px', height: '28px', borderRadius: 0, background: 'transparent', cursor: 'pointer',
                   border: strokeWidth === w ? '2px solid #fff' : '2px solid rgba(255,255,255,0.35)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <div style={{ width: Math.min(w * 2, 18), height: w, background: '#fff', borderRadius: 0 }} />
+                  <div style={{ width: w, height: w, background: '#fff', borderRadius: '50%' }} />
                 </button>
               ))}
             </div>
@@ -1177,7 +1178,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
               </button>
             )}
             <button onClick={undoLast} aria-label={ct.undo} style={fsToolBtn}><Undo2 size={16} /></button>
-            <button onClick={() => { clearCanvas(); setCheckResult(null); setHwrResult(null) }} aria-label={ct.clear} style={{ ...fsToolBtn, color: '#ff7a7a' }}><Trash2 size={16} /></button>
+            <button onClick={wipe} aria-label={ct.clear} style={{ ...fsToolBtn, color: '#ff7a7a' }}><Trash2 size={16} /></button>
             {referenceBalinese && (
               <button onClick={checkDrawing} style={{ ...fsToolBtn, background: 'var(--accent)', color: '#fff', width: 'auto', padding: '0 14px', gap: '6px' }}>
                 <Check size={16} /> {ct.check}
@@ -1189,83 +1190,30 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       </div>
 
       {/* Tools row */}
-      <div style={{ display: 'flex', gap: '10px', marginTop: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
-        {/* Colors */}
-        <div style={{ display: 'flex', gap: '6px' }}>
-          {COLORS.map(c => (
-            <button
-              key={c}
-              onClick={() => setStrokeColor(c)}
-              style={{
-                width: '26px', height: '26px', borderRadius: 0,
-                background: c, border: strokeColor === c ? '3px solid var(--accent)' : '2px solid transparent',
-                cursor: 'pointer', outline: strokeColor === c ? '3px solid var(--turmeric)' : 'none',
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Widths */}
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          {WIDTHS.map(w => (
-            <button
-              key={w}
-              onClick={() => setStrokeWidth(w)}
-              style={{
-                width: '30px', height: '30px', borderRadius: 0,
-                border: `2px solid ${strokeWidth === w ? 'var(--accent)' : border}`,
-                background: 'transparent', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              <div style={{ width: Math.min(w * 2, 20), height: w, background: strokeColor, borderRadius: 0 }} />
+      <div className="wr-tools">
+        <div className="wr-group" role="group" aria-label={ct.color}>
+          {COLORS.map(([c, name]) => (
+            <button key={c} type="button" className="wr-pick" onClick={() => setStrokeColor(c)} aria-label={name} title={name} aria-pressed={strokeColor === c}>
+              <i style={{ width: 22, height: 22, background: c }} />
             </button>
           ))}
         </div>
-
-        {/* Toggle aksara guide overlay (works in mouse + gesture mode) */}
-        {referenceBalinese && (
-          <button
-            data-track="write-toggle-guide"
-            onClick={() => setShowOverlay(v => !v)}
-            style={{
-              padding: '7px 16px', borderRadius: 0,
-              border: `1px solid ${border}`, background: showOverlay ? ('var(--accent-tint)') : 'transparent',
-              cursor: 'pointer', fontSize: '13px', color: textColor,
-              display: 'inline-flex', alignItems: 'center', gap: '6px',
-            }}
-          >
-            {showOverlay ? <EyeOff size={15} /> : <Eye size={15} />} {showOverlay ? ct.hideGuide : ct.showGuide}
-          </button>
-        )}
-
-        <div style={{ flex: 1 }} />
-
-        {/* Undo */}
-        <button
-          onClick={undoLast}
-          style={{
-            padding: '7px 16px', borderRadius: 0,
-            border: `1px solid ${border}`, background: 'transparent',
-            cursor: 'pointer', fontSize: '13px', color: textColor,
-            display: 'inline-flex', alignItems: 'center', gap: '6px',
-          }}
-        >
-          <Undo2 size={15} /> {ct.undo}
-        </button>
-
-        {/* Clear */}
-        <button
-          onClick={() => { clearCanvas(); setCheckResult(null); setHwrResult(null) }}
-          style={{
-            padding: '7px 16px', borderRadius: 0,
-            border: '1px solid var(--danger)', background: 'transparent',
-            cursor: 'pointer', fontSize: '13px', color: 'var(--danger)',
-            display: 'inline-flex', alignItems: 'center', gap: '6px',
-          }}
-        >
-          <Trash2 size={15} /> {ct.clear}
-        </button>
+        <div className="wr-group" role="group" aria-label={ct.size}>
+          {WIDTHS.map(w => (
+            <button key={w} type="button" className="wr-pick" onClick={() => setStrokeWidth(w)} aria-label={`${ct.size} ${w}`} aria-pressed={strokeWidth === w}>
+              <i style={{ width: w + 2, height: w + 2, background: strokeColor }} />
+            </button>
+          ))}
+        </div>
+        <div className="wr-group wr-actions">
+          {referenceBalinese && (
+            <button type="button" className="dash-button is-quiet" data-track="write-toggle-guide" onClick={() => setShowOverlay(v => !v)}>
+              {showOverlay ? <EyeOff size={16} /> : <Eye size={16} />} {quizMode ? (showOverlay ? ct.hideHint : ct.hint) : (showOverlay ? ct.hideGuide : ct.showGuide)}
+            </button>
+          )}
+          <button type="button" className="dash-button is-quiet" onClick={undoLast} disabled={!inkCount}><Undo2 size={16} /> {ct.undo}</button>
+          <button type="button" className="dash-button is-quiet wr-clear" onClick={wipe} disabled={!inkCount}><Trash2 size={16} /> {ct.clear}</button>
+        </div>
 
         {/* Check button — only shown when a reference word is set */}
         {referenceBalinese && (

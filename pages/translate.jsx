@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { Search, Copy, Check, BookOpen, ExternalLink, Info, Plus, Flag } from 'lucide-react'
+import ReportScript from '../components/ReportScript'
 import { convertLatinToBalinese } from '../utils/balineseConverter'
 import { createKamus } from '@aksara-bali/kamus'
 import { applyChanges, entryKey } from '../utils/kamusChanges'
@@ -70,7 +71,7 @@ const T = {
     fNeedId: 'Isi dulu kata bahasa Indonesianya.',
     fNeedBali: 'Isi setidaknya satu bentuk bahasa Bali.',
     retry: 'Coba lagi',
-    flag: 'Sunting / laporkan',
+    flag: 'Salah? Sunting atau laporkan',
     community: { kontributor: 'Ditambahkan oleh', suntingan: 'Disunting oleh', guest: 'kontributor tanpa nama' },
     creditAs: 'Usulan ini dicatat atas nama',
     creditNone: 'akun Anda. Isi nama tampilan di dashboard agar nama Anda tercantum',
@@ -134,7 +135,7 @@ const T = {
     fNeedId: 'Please fill in the Indonesian word first.',
     fNeedBali: 'Please provide at least one Balinese form.',
     retry: 'Try again',
-    flag: 'Edit / report',
+    flag: 'Wrong? Edit or report it',
     community: { kontributor: 'Added by', suntingan: 'Edited by', guest: 'an unnamed contributor' },
     creditAs: 'This will be credited to',
     creditNone: 'your account. Set a public name on your dashboard to be listed',
@@ -428,6 +429,7 @@ export default function TranslatePage({ locale, setLocale }) {
                       </button>
                     </div>
                     <p style={{ margin: 0, fontSize: 24, lineHeight: 1.9 }}>{sentenceScript}</p>
+                    {sentenceScript && <ReportScript text={sentenceBali} convert={convertLatinToBalinese} locale={lang} />}
                   </div>
                 </div>
               )}
@@ -491,6 +493,7 @@ export default function TranslatePage({ locale, setLocale }) {
                             {copied === key ? <Check size={13} /> : <Copy size={13} />}
                             {copied === key ? t.copied : t.copy}
                           </button>
+                          <ReportScript text={e.k} convert={convertLatinToBalinese} locale={lang} />
                         </div>
                       )
                     })}
@@ -658,14 +661,10 @@ export default function TranslatePage({ locale, setLocale }) {
                     ) : (
                       <button
                         onClick={() => { setFlagFor(idx); setFlagNote(''); setFlagWords({ i: e.i, a: e.a, s: e.s, o: e.o, m: e.m }); setFlagState('idle') }}
-                        style={{
-                          marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 5,
-                          fontSize: 12, padding: 0, border: 'none', background: 'transparent',
-                          color: mutedColor, cursor: 'pointer', textDecoration: 'underline',
-                          textUnderlineOffset: 3, opacity: 0.75,
-                        }}
+                        className="report__open"
+                        style={{ marginTop: 10 }}
                       >
-                        <Flag size={12} /> {t.flag}
+                        <Flag size={13} /> {t.flag}
                       </button>
                     )}
                   </div>

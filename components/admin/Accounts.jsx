@@ -1,3 +1,4 @@
+import { contributorPath } from '../../utils/contributorPath'
 import { useState } from 'react'
 import { Confirm, Dialog, Empty, Field, Filters, Head2, day, has, number, useLoad } from './shared'
 
@@ -43,6 +44,7 @@ export default function Accounts({ report, send, me }) {
                   {u.maintainer_applied_at && <p className="adm-quote">Melamar jadi pengelola {day(u.maintainer_applied_at)}{u.maintainer_reason ? `: ${u.maintainer_reason}` : ', tanpa alasan.'}</p>}
                 </div>
                 <div className="adm-actions">
+                  {u.display_name && <a className="dash-button is-quiet" href={contributorPath(u.display_name)} target="_blank" rel="noreferrer">Lihat halaman</a>}
                   <button type="button" className="dash-button is-quiet" onClick={() => setNaming({ ...u, name: u.display_name || '' })}>Ubah nama</button>
                   {u.email !== me && <>
                     {u.role === 'maintainer'

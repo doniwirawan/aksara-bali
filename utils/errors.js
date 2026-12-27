@@ -20,7 +20,7 @@ export const ERRORS = {
   shortPassword: { id: 'Password harus 6 sampai 200 karakter.', en: 'The password must be 6 to 200 characters long.' },
   passwordMismatch: { id: 'Kedua password tidak sama. Ketik ulang.', en: 'The two passwords do not match. Type them again.' },
   badResetLink: { id: 'Tautan reset tidak berlaku lagi. Minta tautan baru di "Lupa password".', en: 'This reset link no longer works. Request a new one under "Forgot password".' },
-  badName: { id: 'Nama tampilan harus 2 sampai 40 karakter, tanpa alamat email atau tautan.', en: 'The display name must be 2 to 40 characters, without an email address or link.' },
+  badName: { id: 'Nama tampilan harus 2 sampai 40 karakter, berisi huruf, tanpa tautan atau tanda @ / ? # %.', en: 'The display name must be 2 to 40 characters with at least one letter, without links or the signs @ / ? # %.' },
   nameTaken: { id: 'Nama tampilan ini sudah dipakai. Pilih nama lain.', en: 'This display name is taken. Choose another.' },
   nameNeeded: { id: 'Isi nama tampilan dulu. Pengelola tampil dengan nama.', en: 'Enter a display name first. Maintainers are shown by name.' },
 

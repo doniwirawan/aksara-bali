@@ -10,10 +10,36 @@ The converter's output reads back correctly, but it does not apply every traditi
 
 | Case | Converter | Traditional | Example |
 |---|---|---|---|
-| h at the end of a syllable | ᬳ᭄ | bisah ᬄ | umah: ᬉᬫᬳ᭄, traditionally ᬉᬫᬄ |
-| r at the end of a syllable | ᬭ᭄ | surang ᬃ | karma: ᬓᬭ᭄ᬫ, traditionally ᬓᬃᬫ |
-| Sanskrit letters such as ś | basic letter | swalalita letter | desa: ᬤᬾᬲ, traditionally ᬤᬾᬰ |
+| h at the end of a word | ᬳ᭄ | bisah ᬄ | umah: ᬉᬫᬳ᭄, traditionally ᬉᬫᬄ |
+| r at the end of any syllable | ᬭ᭄ | surang ᬃ | karma: ᬓᬭ᭄ᬫ, traditionally ᬓᬃᬫ |
+| ng inside a word, before a different consonant | cecek ᬂ | ᬗ᭄ with a gantungan | tanggal: ᬢᬂᬕᬮ᭄, traditionally ᬢᬗ᭄ᬕᬮ᭄ |
+| n before c or j | ᬦ᭄ | ᬜ᭄ | kancing: ᬓᬦ᭄ᬘᬶᬂ, traditionally ᬓᬜ᭄ᬘᬶᬂ |
+| n after r in a root word | ᬦ | na rambat ᬡ | warna: ᬯᬭ᭄ᬦ, traditionally ᬯᬃᬡ |
 | Spaces | invisible zero-width space | none | |
+
+Do not apply these blindly:
+
+- **h inside a word stays ᬳ** and takes a gantungan: brahmana, cahya, wahyu. Only a word made of two like syllables has bisah twice: cahcah.
+- **ng stays cecek** at the end of a word (kacang), in both halves of a word made of two like syllables (cangcang), and where three stacked letters would result (angklung).
+
+## Words from Sanskrit and Kawi
+
+Their spelling is fixed word by word (*pasang pageh*) and cannot be worked out from modern Latin letters, which leave the difference out. The converter writes the plain letters. Known cases:
+
+| Word | Traditional | What differs |
+|---|---|---|
+| desa | ᬤᬾᬰ | ś |
+| dharma | ᬥᬃᬫ | dh |
+| artha | ᬅᬃᬣ | th |
+| siwa | ᬰᬶᬯ | ś |
+| wisnu | ᬯᬶᬱ᭄ᬡᬸ | ṣ and ṇ |
+| buda (Buddha) | ᬩᬸᬤ᭄ᬥ | doubled; the book writes ᬩᬸᬤ᭄ᬤ |
+| utara (north) | ᬉᬢ᭄ᬢᬭ | doubled t |
+| segara, negara | first syllable without pepet | written sagara, nagara |
+
+Do not guess a Sanskrit spelling that is not listed. Say that it needs checking. Manuscripts also vary: desa is found with ᬰ and with ᬲ.
+
+Rules from I Nyoman Suwija, *Pasang Aksara Bali* (2015, http://repo.mahadewa.ac.id/id/eprint/890/), compared with 709 manuscript pages on Balinese Wikisource.
 
 When one of these occurs in text for a sign, a tattoo, print or a ceremony, tell the user, show both forms, and have someone who writes Balinese script confirm it.
 
