@@ -44,10 +44,13 @@ export async function speak(text) {
   return true
 }
 
+// Raise when clips change: the service worker keeps old addresses for good.
+const CLIPS = 2
+
 // Plays the clip of one letter, vowel or digit (public/audio/aksara, see scripts/audio).
 let clip = null
 export function playAksara(name) {
   clip?.pause()
-  clip = new Audio(`/audio/aksara/${name}.mp3`)
+  clip = new Audio(`/audio/aksara/${name}.mp3?v=${CLIPS}`)
   clip.play().catch(() => speak(name))
 }

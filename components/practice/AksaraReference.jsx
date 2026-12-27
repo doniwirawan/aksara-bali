@@ -135,7 +135,10 @@ export default function AksaraReference({ darkMode, locale }) {
       ))}
       <p style={{ fontSize: '12px', color: muted, margin: 0 }}>
         {id ? 'Suara: suara komputer bahasa Indonesia, ' : 'Audio: Indonesian computer voice, '}
-        <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/id/id_ID/news_tts/medium" target="_blank" rel="noopener noreferrer" style={{ color: accent }}>Piper news_tts</a> (CC BY-NC-SA 4.0).
+        <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/id/id_ID/news_tts/medium" target="_blank" rel="noopener noreferrer" style={{ color: accent }}>Piper news_tts</a> (CC BY-NC-SA 4.0).{' '}
+        {id ? 'Ca, ra, ga, nga, ja, dan nya: penutur Bali Carma Citrawati, ' : 'Ca, ra, ga, nga, ja and nya: Balinese speaker Carma Citrawati, '}
+        <a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ban" target="_blank" rel="noopener noreferrer" style={{ color: accent }}>Lingua Libre</a>{' '}
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style={{ color: accent }}>CC BY-SA 4.0</a>), {id ? 'dipotong dan diperlambat.' : 'cut and slowed.'}
       </p>
     </div>
   )
