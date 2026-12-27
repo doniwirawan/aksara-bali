@@ -7,7 +7,7 @@ import { useEmailGate } from '../components/EmailGate'
 
 const REPO = 'doniwirawan/aksara-bali'
 const RELEASES = `https://github.com/${REPO}/releases/latest`
-const PLAY = 'https://play.google.com/apps/internaltest/4700728977787153239'
+const PLAY = 'https://play.google.com/apps/testing/xyz.doniwirawan.aksara_bali_mobile'
 
 // The newest GitHub release, read at build time and refreshed hourly, so the
 // buttons always point at the real APK files without editing this page.
@@ -50,7 +50,7 @@ const T = {
     legacy: 'Ponsel lama',
     legacyHint: 'Untuk ponsel Android 32-bit yang lebih lama. Juga bisa dipasang di ponsel baru.',
     play: 'Gabung uji coba di Google Play',
-    playHint: 'Aplikasi sedang dalam uji tertutup di Google Play. Gabung untuk mendapat pembaruan otomatis dari Play Store.',
+    playHint: 'Aplikasi sedang dalam uji tertutup, jadi email Google Anda harus kami daftarkan dulu. Isi email di sini; setelah terdaftar, buka tautan ini lagi dan tekan Jadi penguji.',
     news: 'Yang baru',
     allReleases: 'Semua rilis di GitHub',
     installTitle: 'Cara memasang APK',
@@ -72,7 +72,7 @@ const T = {
     legacy: 'Older phones',
     legacyHint: 'For older 32-bit Android phones. Also installs on newer ones.',
     play: 'Join the Google Play test',
-    playHint: 'The app is in closed testing on Google Play. Join to get automatic updates from the Play Store.',
+    playHint: 'The app is in closed testing, so we have to add your Google email first. Leave it here; once you are added, open this link again and tap Become a tester.',
     news: 'What’s new',
     allReleases: 'All releases on GitHub',
     installTitle: 'How to install the APK',
@@ -195,7 +195,7 @@ export default function DownloadPage({ locale, setLocale, release }) {
               <p>{t.playHint}</p>
             </div>
             <div className="app-band__ctas">
-              <a href={PLAY} target="_blank" rel="noopener noreferrer" data-track="download-play" className="cta cta--ghost">
+              <a href={PLAY} onClick={gated('play-test')} data-track="download-play" className="cta cta--ghost">
                 <Smartphone size={18} /> Google Play
               </a>
             </div>

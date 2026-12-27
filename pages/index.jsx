@@ -439,7 +439,7 @@ export default function Home({ locale, setLocale }) {
                                 </p>
                             </div>
                             <div className="app-band__ctas">
-                                <a href="https://play.google.com/apps/internaltest/4700728977787153239" target="_blank" rel="noopener noreferrer"
+                                <a href="https://play.google.com/apps/testing/xyz.doniwirawan.aksara_bali_mobile" target="_blank" rel="noopener noreferrer"
                                     data-track="landing-play-store" className="cta cta--red">
                                     <Smartphone size={18} /> {locale === 'id' ? 'Dapatkan di Google Play' : 'Get it on Google Play'}
                                 </a>

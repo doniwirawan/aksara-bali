@@ -42,7 +42,7 @@ export default function Footer({ darkMode, locale }) {
             </p>
             <div className="site-footer__apps">
               <a
-                href="https://play.google.com/apps/internaltest/4700728977787153239"
+                href="https://play.google.com/apps/testing/xyz.doniwirawan.aksara_bali_mobile"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="footer-play-store"

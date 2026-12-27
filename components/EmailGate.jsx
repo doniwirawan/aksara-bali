@@ -49,6 +49,7 @@ export function EmailGateProvider({ children, locale = 'en' }) {
     }
 
     const id = locale === 'id'
+    const play = source === 'play-test' // joining the Play test, not downloading a file
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -115,10 +116,14 @@ export function EmailGateProvider({ children, locale = 'en' }) {
                             <Mail size={36} color="var(--accent)" />
                         </div>
                         <h3 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: '700', textAlign: 'center', color: 'var(--ink)' }}>
-                            {id ? 'Masukkan email untuk mengunduh' : 'Enter your email to download'}
+                            {play
+                                ? (id ? 'Masukkan email Google Anda' : 'Enter your Google email')
+                                : (id ? 'Masukkan email untuk mengunduh' : 'Enter your email to download')}
                         </h3>
                         <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'var(--mute)', textAlign: 'center', lineHeight: 1.5 }}>
-                            {id
+                            {play ? (id
+                                ? 'Pakai email yang terpasang di Play Store. Kami mendaftarkannya sebagai penguji secara manual, jadi akses tidak langsung terbuka.'
+                                : 'Use the email signed in to your Play Store. We add testers by hand, so access does not open right away.') : id
                                 ? 'Unduhan langsung dimulai setelah Anda kirim. Kami hanya mengirim kabar seputar Aksara Bali — tanpa spam.'
                                 : 'Your download starts right after you submit. We only send Aksara Bali updates — no spam.'}
                         </p>
@@ -151,7 +156,7 @@ export function EmailGateProvider({ children, locale = 'en' }) {
                             >
                                 {saving
                                     ? (id ? 'Menyimpan...' : 'Saving...')
-                                    : (id ? 'Kirim & Unduh' : 'Submit & Download')}
+                                    : play ? (id ? 'Kirim' : 'Submit') : (id ? 'Kirim & Unduh' : 'Submit & Download')}
                             </button>
                         </form>
                     </div>
