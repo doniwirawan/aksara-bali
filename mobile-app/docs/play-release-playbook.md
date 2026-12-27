@@ -12,9 +12,9 @@ App facts (keep these consistent everywhere):
 |---|---|
 | App name | Aksara Bali Converter |
 | Package | `xyz.doniwirawan.aksara_bali_mobile` |
-| Version | 1.5.2 (versionCode 8) |
-| Website | https://aksarabali.doniwirawan.xyz |
-| Privacy policy | https://aksarabali.doniwirawan.xyz/privacy |
+| Version | 1.6.2 (versionCode 12) |
+| Website | https://aksarabali.org |
+| Privacy policy | https://aksarabali.org/privacy/ |
 | Data collected | None — app is fully offline, no accounts |
 
 ---
@@ -118,7 +118,7 @@ green before Play lets you roll out even a closed test:
   no accounts, no analytics, no network calls in the Play build.
   Also declare **no advertising ID**.
 - **Government apps** — No. **Financial features** — None. **Health** — No.
-- **Privacy policy** — `https://aksarabali.doniwirawan.xyz/privacy`
+- **Privacy policy** — `https://aksarabali.org/privacy/`
   (⚠️ update that page first — see §2).
 - **Store listing** — name, descriptions, icon, feature graphic, screenshots.
 
