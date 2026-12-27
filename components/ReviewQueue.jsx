@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../utils/api'
+import { responseError } from '../utils/errors'
 import { convertLatinToBalinese } from '../utils/balineseConverter'
 
 const T = {
   id: {
     title: 'Menunggu ditinjau', empty: 'Tidak ada usulan yang menunggu.', accept: 'Terima', reject: 'Tolak', undo: 'Urungkan',
-    before: 'Semula', own: 'Usulan Anda sendiri; pengelola lain yang meninjau.', by: 'oleh', anon: 'anonim', failed: 'Gagal menyimpan keputusan.',
+    before: 'Semula', own: 'Usulan Anda sendiri; pengelola lain yang meninjau.', by: 'oleh', anon: 'anonim',
     kind: { add: 'Kata baru', edit: 'Suntingan', flag: 'Laporan', quiz: 'Kata kuis' }, status: { accepted: 'Diterima', rejected: 'Ditolak' }, done: 'Keputusan terakhir',
   },
   en: {
     title: 'Waiting for review', empty: 'Nothing is waiting for review.', accept: 'Accept', reject: 'Reject', undo: 'Undo',
-    before: 'Before', own: 'Your own suggestion; another maintainer reviews it.', by: 'by', anon: 'anonymous', failed: 'Could not save the decision.',
+    before: 'Before', own: 'Your own suggestion; another maintainer reviews it.', by: 'by', anon: 'anonymous',
     kind: { add: 'New word', edit: 'Edit', flag: 'Report', quiz: 'Quiz word' }, status: { accepted: 'Accepted', rejected: 'Rejected' }, done: 'Latest decisions',
   },
 }
@@ -29,8 +30,11 @@ export default function ReviewQueue({ locale, isAdmin, onChange }) {
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
 
-  const load = useCallback(() => apiFetch('/api/dictionary-suggestions')
-    .then(r => (r.ok ? r.json() : [])).then(setItems).catch(() => setItems([])), [])
+  const load = useCallback(async () => {
+    const res = await apiFetch('/api/dictionary-suggestions').catch(() => null)
+    if (res?.ok) setItems(await res.json())
+    else setError(await responseError(res, locale))
+  }, [locale])
   useEffect(() => { load() }, [load])
 
   const decide = async (id, status) => {
@@ -38,12 +42,12 @@ export default function ReviewQueue({ locale, isAdmin, onChange }) {
     const res = await apiFetch('/api/dictionary-suggestions', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }),
     }).catch(() => null)
-    if (!res?.ok) setError(t.failed)
+    if (!res?.ok) return setError(await responseError(res, locale))
     await load()
     onChange()
   }
 
-  if (!items) return null
+  if (!items) return error ? <p role="alert" style={{ color: 'var(--danger)', fontSize: 14 }}>{error}</p> : null
   const pending = items.filter(i => i.status === 'pending')
   const decided = items.filter(i => i.reviewed_at).sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at)).slice(0, 10)
 

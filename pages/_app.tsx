@@ -12,6 +12,7 @@ import '@aksara-bali/design/driver.css'
 import '../styles/globals.css'
 import { AuthProvider } from '../context/AuthContext'
 import { EmailGateProvider } from '../components/EmailGate'
+import ErrorBoundary from '../components/ErrorBoundary'
 import { trackPageView, trackEvent } from '../utils/analytics'
 import { playTap } from '../utils/sfx'
 
@@ -586,7 +587,9 @@ function MyApp({ Component, pageProps }) {
 
             <AuthProvider>
               <EmailGateProvider locale={locale}>
-                <Component {...pageProps} locale={locale} setLocale={handleSetLocale} />
+                <ErrorBoundary locale={locale} path={router.asPath}>
+                  <Component {...pageProps} locale={locale} setLocale={handleSetLocale} />
+                </ErrorBoundary>
               </EmailGateProvider>
             </AuthProvider>
             <Analytics />

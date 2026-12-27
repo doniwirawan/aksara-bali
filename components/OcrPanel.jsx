@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { ScanText, Upload, Camera, RefreshCw, AlertTriangle, ImageIcon } from 'lucide-react'
+import { errorText } from '../utils/errors'
 import { recognizeBalinese, isModelAvailable, disposeOcr } from '../utils/balineseOcr'
 
 // Reusable "read Aksara Bali from an image" panel: pick/snap an image, run the
@@ -17,9 +18,9 @@ const T = {
     reading: 'Membaca…',
     again: 'Baca ulang',
     errorTitle: 'Gagal membaca',
-    modelMissingTitle: 'Model OCR belum terpasang',
+    modelMissingTitle: 'Baca dari foto belum tersedia',
     modelMissingBody:
-      'Fitur baca-dari-foto memakai model aksara Bali khusus yang harus dilatih dulu (gratis, jalan di browser). Ikuti panduan di scripts/ocr/README.md, lalu letakkan ban.traineddata di public/tessdata/.',
+      'Data pembaca aksara gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman. Anda tetap bisa mengetik dengan keyboard aksara Bali.',
   },
   en: {
     drop: 'Drag an image here, or',
@@ -29,9 +30,9 @@ const T = {
     reading: 'Reading…',
     again: 'Read again',
     errorTitle: 'Could not read',
-    modelMissingTitle: 'OCR model not installed yet',
+    modelMissingTitle: 'Reading from photos is not available',
     modelMissingBody:
-      'The read-from-photo feature uses a dedicated Balinese model that must be trained first (free, runs in-browser). Follow scripts/ocr/README.md, then drop ban.traineddata into public/tessdata/.',
+      'The script reader could not be loaded. Check your connection, then reload the page. You can still type with the Balinese keyboard.',
   },
 }
 
@@ -41,7 +42,7 @@ export default function OcrPanel({ locale = 'en', darkMode = false, onResult }) 
   const [imageFile, setImageFile] = useState(null)
   const [status, setStatus] = useState('idle') // idle | reading | done | error
   const [progress, setProgress] = useState(0)
-  const [errorMsg, setErrorMsg] = useState('')
+  const [errorCode, setErrorCode] = useState('')
   const [modelReady, setModelReady] = useState(null)
   const [dragOver, setDragOver] = useState(false)
 
@@ -54,10 +55,11 @@ export default function OcrPanel({ locale = 'en', darkMode = false, onResult }) 
   }, [])
 
   const pickImage = useCallback((file) => {
-    if (!file || !file.type.startsWith('image/')) return
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setErrorCode('notImage'); setStatus('error'); return }
     setImageUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file) })
     setImageFile(file)
-    setErrorMsg('')
+    setErrorCode('')
     setStatus('idle')
   }, [])
 
@@ -65,14 +67,14 @@ export default function OcrPanel({ locale = 'en', darkMode = false, onResult }) 
     if (!imageFile) return
     setStatus('reading')
     setProgress(0)
-    setErrorMsg('')
+    setErrorCode('')
     try {
       const res = await recognizeBalinese(imageFile, { onProgress: setProgress })
       setStatus('done')
       onResult?.(res)
     } catch (err) {
       console.error('[OCR] failed:', err)
-      setErrorMsg(err?.message || String(err))
+      setErrorCode(err?.code === 'badImage' ? 'badImage' : 'ocr')
       setStatus('error')
     }
   }, [imageFile, onResult])
@@ -145,11 +147,11 @@ export default function OcrPanel({ locale = 'en', darkMode = false, onResult }) 
       )}
 
       {status === 'error' && (
-        <div style={{ background: darkMode ? '#3a1a1a' : '#fdecea', border: `1px solid ${darkMode ? '#7a2e2e' : '#f5c2c0'}`, borderRadius: 0, padding: '12px 14px', marginTop: 12 }}>
+        <div role="alert" style={{ background: 'var(--danger-tint)', border: '1px solid var(--danger)', borderRadius: 0, padding: '12px 14px', marginTop: 12 }}>
           <div style={{ fontWeight: 700, color: 'var(--danger)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
             <AlertTriangle size={15} /> {t.errorTitle}
           </div>
-          <div style={{ fontSize: 12, color: muted, wordBreak: 'break-word' }}>{errorMsg}</div>
+          <div style={{ fontSize: 13, color: textColor, lineHeight: 1.5 }}>{errorText(errorCode, locale)}</div>
         </div>
       )}
 

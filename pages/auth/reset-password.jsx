@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { errorText } from '../../utils/errors'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -19,16 +20,16 @@ export default function ResetPasswordPage() {
     e.preventDefault()
     setError('')
     if (password.length < 6) {
-      setError('Password minimal 6 karakter.')
+      setError(errorText('shortPassword'))
       return
     }
     if (password !== confirm) {
-      setError('Password tidak cocok.')
+      setError(errorText('passwordMismatch'))
       return
     }
     const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
     if (!token) {
-      setError('Buka halaman ini lewat tautan reset di email Anda.')
+      setError(errorText('badResetLink'))
       return
     }
     setLoading(true)
@@ -107,7 +108,7 @@ export default function ResetPasswordPage() {
                   {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {error && <p style={{ color: 'var(--danger)', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
+              {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
               <button
                 type="submit"
                 disabled={loading}

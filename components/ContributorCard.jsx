@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../utils/api'
+import { responseError } from '../utils/errors'
 
 const T = {
   id: {
     title: 'Kontribusi', name: 'Nama tampilan', nameHint: 'Tampil di halaman kontributor. Kosongkan untuk tetap anonim. Email Anda tidak pernah ditampilkan.',
-    save: 'Simpan', saved: 'Tersimpan.', failed: 'Gagal menyimpan. Coba lagi.',
+    save: 'Simpan', saved: 'Tersimpan.',
     supporter: 'Anda terdaftar sebagai pendukung.', maintainer: 'Anda pengelola: Anda bisa meninjau usulan.', review: 'Tinjau usulan',
     applied: 'Lamaran Anda sebagai pengelola sedang menunggu persetujuan admin.',
     apply: 'Lamar jadi pengelola', reason: 'Pengalaman Anda dengan bahasa atau aksara Bali', send: 'Kirim lamaran',
@@ -15,7 +16,7 @@ const T = {
   },
   en: {
     title: 'Contributions', name: 'Public name', nameHint: 'Shown on the contributors page. Leave empty to stay anonymous. Your email is never shown.',
-    save: 'Save', saved: 'Saved.', failed: 'Could not save. Please try again.',
+    save: 'Save', saved: 'Saved.',
     supporter: 'You are registered as a supporter.', maintainer: 'You are a maintainer: you can review suggestions.', review: 'Review suggestions',
     applied: 'Your maintainer application is waiting for the admin.',
     apply: 'Apply as maintainer', reason: 'Your experience with Balinese language or script', send: 'Send application',
@@ -42,19 +43,14 @@ export default function ContributorCard({ locale }) {
 
   const save = async (e) => {
     e.preventDefault()
-    try {
-      const res = await apiFetch('/api/contributor', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ displayName: name, maintainer: applying, reason }),
-      })
-      const data = await res.json()
-      if (!res.ok) return setMessage({ error: true, text: data.error })
-      setUser(data.user)
-      setApplying(false)
-      setMessage({ text: t.saved })
-    } catch {
-      setMessage({ error: true, text: t.failed })
-    }
+    const res = await apiFetch('/api/contributor', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: name, maintainer: applying, reason }),
+    }).catch(() => null)
+    if (!res?.ok) return setMessage({ error: true, text: await responseError(res, locale) })
+    setUser((await res.json()).user)
+    setApplying(false)
+    setMessage({ text: t.saved })
   }
 
   const muted = { color: 'var(--mute)', fontSize: 14, lineHeight: 1.6, margin: 0 }

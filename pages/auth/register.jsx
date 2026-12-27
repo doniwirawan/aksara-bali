@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { errorText } from '../../utils/errors'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -22,8 +23,8 @@ export default function RegisterPage() {
   const handleRegister = async (e) => {
     e.preventDefault()
     setError('')
-    if (password !== confirm) { setError('Password tidak cocok'); return }
-    if (password.length < 6) { setError('Password minimal 6 karakter'); return }
+    if (password !== confirm) { setError(errorText('passwordMismatch')); return }
+    if (password.length < 6) { setError(errorText('shortPassword')); return }
     setLoading(true)
     const { error: err } = await signUp(email, password, { displayName, maintainer, reason })
     setLoading(false)
@@ -147,7 +148,7 @@ export default function RegisterPage() {
                   {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {error && <p style={{ color: 'var(--danger)', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
+              {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
               <button
                 type="submit"
                 disabled={loading}

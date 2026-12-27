@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { postJson } from '../../utils/api'
+import { responseError } from '../../utils/errors'
 import { convertLatinToBalinese } from '../../utils/balineseConverter'
 import { DIFFICULTIES, QUIZ_CATEGORIES } from '../../utils/quizCategories'
 
@@ -9,13 +10,13 @@ const T = {
     open: 'Tambah kata kuis', lede: 'Punya kata yang layak masuk kuis? Siapa pun boleh mengusulkan. Pengelola meninjau dulu sebelum kata itu muncul di kuis.',
     word: 'Kata bahasa Bali (huruf Latin)', meaning: 'Arti', category: 'Kategori', difficulty: 'Tingkat', levels: { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' },
     name: 'Nama Anda (opsional)', preview: 'Aksara yang akan tampil', send: 'Kirim usulan', sending: 'Mengirim...',
-    done: 'Terima kasih! Kata ini menunggu ditinjau. Silakan tambah lagi.', failed: 'Gagal mengirim. Periksa isian lalu coba lagi.',
+    done: 'Terima kasih! Kata ini menunggu ditinjau. Silakan tambah lagi.',
   },
   en: {
     open: 'Add a quiz word', lede: 'Know a word that belongs in the quiz? Anyone can suggest one. A maintainer reviews it before it appears.',
     word: 'Balinese word (Latin letters)', meaning: 'Meaning', category: 'Category', difficulty: 'Level', levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
     name: 'Your name (optional)', preview: 'Script that will be shown', send: 'Send suggestion', sending: 'Sending...',
-    done: 'Thank you! This word is waiting for review. Feel free to add another.', failed: 'Could not send. Check the fields and try again.',
+    done: 'Thank you! This word is waiting for review. Feel free to add another.',
   },
 }
 
@@ -27,6 +28,7 @@ export default function QuizWordForm({ locale }) {
   const { user } = useAuth()
   const [form, setForm] = useState(EMPTY)
   const [state, setState] = useState('idle')
+  const [error, setError] = useState('')
   const box = useRef(null)
 
   // Links from the contribute page open the form straight away.
@@ -41,7 +43,7 @@ export default function QuizWordForm({ locale }) {
     e.preventDefault()
     setState('sending')
     const res = await postJson('/api/dictionary-suggestions', { ...form, kind: 'quiz', andap: form.andap.trim().toLowerCase() }).catch(() => null)
-    if (!res?.ok) return setState('failed')
+    if (!res?.ok) { setError(await responseError(res, locale)); return setState('failed') }
     setForm(f => ({ ...EMPTY, category: f.category, difficulty: f.difficulty, contributor: f.contributor }))
     setState('done')
   }
@@ -64,7 +66,7 @@ export default function QuizWordForm({ locale }) {
         <input value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
         <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <button type="submit" disabled={state === 'sending'} style={{ padding: '10px 18px', fontSize: 14, fontWeight: 600, border: 0, borderRadius: 0, background: 'var(--accent)', color: '#fff', cursor: 'pointer' }}>{state === 'sending' ? t.sending : t.send}</button>
-          <span role="status" style={{ fontSize: 14, color: state === 'failed' ? 'var(--danger)' : 'var(--ok)' }}>{t[state === 'done' || state === 'failed' ? state : '']}</span>
+          <span role="status" style={{ fontSize: 14, color: state === 'failed' ? 'var(--danger)' : 'var(--ok)' }}>{state === 'failed' ? error : state === 'done' && t.done}</span>
         </div>
       </form>
     </details>

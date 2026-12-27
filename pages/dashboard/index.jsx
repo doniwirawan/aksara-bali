@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../../context/AuthContext'
 import { apiFetch } from '../../utils/api'
+import { responseError } from '../../utils/errors'
 import {
   Zap, Target, FileText, HelpCircle, BarChart3, Wrench, PenLine, Users,
   TrendingUp, Trophy, Flame, Ruler, Rocket, Lightbulb, CalendarDays, BookOpen,
@@ -31,6 +32,7 @@ export default function UserDashboard({ locale, setLocale }) {
   const { user, loading, signOut, isAdmin } = useAuth()
   const [darkMode, setDarkMode] = useState(false)
   const [stats, setStats] = useState(null)
+  const [problem, setProblem] = useState('')
   const [quizStats, setQuizStats] = useState(null)
   const [writingStats, setWritingStats] = useState(null)
 
@@ -51,11 +53,13 @@ export default function UserDashboard({ locale, setLocale }) {
       apiFetch('/api/conversions?scope=me'),
       apiFetch('/api/quiz-results?scope=me'),
       apiFetch('/api/writing-checks?scope=me'),
-    ]).catch(() => [])
+    ].map(p => p.catch(() => null)))
     if (c?.ok) setStats(await c.json())
     if (q?.ok) setQuizStats(await q.json())
     if (w?.ok) setWritingStats(await w.json())
-  }, [user])
+    const bad = [c, q, w].find(r => !r?.ok)
+    setProblem(bad === undefined ? '' : await responseError(bad, locale))
+  }, [user, locale])
 
   // Fetch on mount and whenever the tab regains focus
   useEffect(() => { fetchStats() }, [fetchStats])
@@ -103,6 +107,10 @@ export default function UserDashboard({ locale, setLocale }) {
 
         <main style={{ maxWidth: 900, margin: '0 auto', padding: '36px 16px 80px' }}>
 
+          {problem && (
+            <p role="alert" style={{ margin: '0 0 16px', padding: '12px 16px', fontSize: 14, background: 'var(--danger-tint)', color: 'var(--danger)', border: '1px solid var(--danger)' }}>{problem}</p>
+          )}
+
           {/* Profile card */}
           <div data-tour="dash-profile" style={{ background: cardBg, borderRadius: 0, border: `1px solid ${borderColor}`, padding: '28px', marginBottom: '24px', display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{
@@ -137,9 +145,9 @@ export default function UserDashboard({ locale, setLocale }) {
                     ? 'Permanently delete your account? This cannot be undone.'
                     : 'Hapus akun Anda secara permanen? Tindakan ini tidak dapat dibatalkan.'
                   if (!window.confirm(msg)) return
-                  const res = await apiFetch('/api/delete-account', { method: 'DELETE' })
-                  if (res.ok) { await signOut(); router.push('/') }
-                  else { alert(locale === 'en' ? 'Failed to delete account.' : 'Gagal menghapus akun.') }
+                  const res = await apiFetch('/api/delete-account', { method: 'DELETE' }).catch(() => null)
+                  if (res?.ok) { await signOut(); router.push('/') }
+                  else setProblem(`${locale === 'en' ? 'Your account was not deleted.' : 'Akun Anda belum terhapus.'} ${await responseError(res, locale)}`)
                 }}
                 style={{ padding: '8px 16px', borderRadius: 0, border: '1px solid var(--danger)', background: 'transparent', cursor: 'pointer', fontSize: '13px', color: 'var(--danger)' }}
               >

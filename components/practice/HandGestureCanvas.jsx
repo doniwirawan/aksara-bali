@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react'
 import { apiFetch } from '../../utils/api'
+import { cameraError, errorText } from '../../utils/errors'
 import { Eye, EyeOff, MousePointer2, Hand, Undo2, Trash2, Check, Camera, AlertTriangle, Pointer, Grab, Maximize, Minimize, Loader } from 'lucide-react'
 
 const CANVAS_W = 800
@@ -37,7 +38,8 @@ function loadScript(src) {
     s.crossOrigin = 'anonymous'
     s.async = true
     s.onload = resolve
-    s.onerror = () => reject(new Error(`Failed to load ${src}`))
+    // Remove the tag, or the next try would take it for loaded.
+    s.onerror = () => { s.remove(); reject(new Error(`Failed to load ${src}`)) }
     document.head.appendChild(s)
   })
 }
@@ -90,7 +92,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       showGuide: 'Tampilkan pola', hideGuide: 'Sembunyikan pola',
       precision: 'Presisi:', coverage: 'Cakupan:', tryAgain: 'Coba lagi',
       guide1: 'Tunjuk → menggambar', guide2: 'Telapak terbuka → menghapus', guide3: 'Cubit → angkat pena',
-      errEmpty: 'Tulis dulu aksaranya!', errCamera: 'Gagal memuat kamera. Pastikan izin kamera diberikan dan coba lagi.',
+      errEmpty: 'Tulis dulu aksaranya!',
       errFont: 'Font referensi belum siap. Pastikan koneksi internet aktif dan coba lagi.',
       correct: 'Bagus sekali! Tulisanmu cocok dengan aksara yang benar.',
       partial: 'Hampir benar! Perhatikan bentuk dan posisi aksaranya.',
@@ -105,7 +107,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       showGuide: 'Show guide', hideGuide: 'Hide guide',
       precision: 'Precision:', coverage: 'Coverage:', tryAgain: 'Try again',
       guide1: 'Point → draw', guide2: 'Open palm → erase', guide3: 'Pinch → lift pen',
-      errEmpty: 'Write the script first!', errCamera: 'Failed to load camera. Make sure camera permission is granted.',
+      errEmpty: 'Write the script first!',
       errFont: 'Reference font not ready. Check your internet connection and try again.',
       correct: 'Excellent! Your writing matches the correct script.',
       partial: 'Almost right! Pay attention to the shape and position.',
@@ -135,7 +137,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   const [gesture, setGesture] = useState('none')
   const [strokeColor, setStrokeColor] = useState('#17140F')
   const [strokeWidth, setStrokeWidth] = useState(4)
-  const [errorMsg, setErrorMsg] = useState('')
+  const [errorCode, setErrorCode] = useState('')
   const [isDrawingMouse, setIsDrawingMouse] = useState(false)
   const [checkResult, setCheckResult] = useState(null) // null | { status, score, precision, recall, message }
   const [hwrResult, setHwrResult] = useState(null) // null | { recognized, matched }
@@ -486,7 +488,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
   // MediaPipe Hands setup — uses manual RAF loop (no camera_utils dependency)
   const initGestureMode = useCallback(async () => {
     setStatus('loading')
-    setErrorMsg('')
+    setErrorCode('')
     readyRef.current = false
     setLoadProgress(8)
     try {
@@ -788,7 +790,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
       rafIdRef.current = requestAnimationFrame(processFrame)
     } catch (err) {
       console.error(err)
-      setErrorMsg(err.message || 'Failed to initialize gesture detection')
+      setErrorCode(cameraError(err))
       setStatus('error')
     }
   }, [strokeColor, strokeWidth])
@@ -990,7 +992,7 @@ export default function HandGestureCanvas({ darkMode, referenceText, referenceBa
           fontSize: '13px',
           display: 'flex', alignItems: 'center', gap: '8px',
         }}>
-          <AlertTriangle size={15} style={{ flexShrink: 0 }} /> {errorMsg || ct.errCamera}
+          <AlertTriangle size={15} style={{ flexShrink: 0 }} /> <span role="alert">{errorText(errorCode, lang)}</span>
         </div>
       )}
 

@@ -24,6 +24,7 @@ import { apiFetch } from '../utils/api'
 import { trackEvent } from '../utils/analytics'
 import { useEmailGate } from './EmailGate'
 import { speak, canSpeak } from '../utils/speak'
+import { errorText } from '../utils/errors'
 import { convertBalineseToLatin } from '../utils/balineseToLatin'
 import BalineseKeyboard from './practice/BalineseKeyboard'
 import {
@@ -174,7 +175,7 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
     const [copySuccessRight, setCopySuccessRight] = useState(false)
     const [transliterationMode, setTransliterationMode] = useState('auto')
     const [isReverseMode, setIsReverseMode] = useState(false)
-    const [noVoice, setNoVoice] = useState(false)
+    const [problem, setProblem] = useState('') // error code shown under the converter
     const [keyboardOpen, setKeyboardOpen] = useState(true)
     const inputRef = useRef(null)
     const caretRef = useRef(null)
@@ -1081,10 +1082,12 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
             trackEvent('converter-copy')
             const textToCopy = isReverseMode ? balineseText : latinText
             await navigator.clipboard.writeText(textToCopy)
+            setProblem('')
             setCopySuccessLeft(true)
             setTimeout(() => setCopySuccessLeft(false), 2000)
         } catch (err) {
             console.error('Failed to copy text: ', err)
+            setProblem('copy')
         }
     }
 
@@ -1093,10 +1096,12 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
             trackEvent('converter-copy-result')
             const textToCopy = isReverseMode ? latinText : balineseText
             await navigator.clipboard.writeText(textToCopy)
+            setProblem('')
             setCopySuccessRight(true)
             setTimeout(() => setCopySuccessRight(false), 2000)
         } catch (err) {
             console.error('Failed to copy text: ', err)
+            setProblem('copy')
         }
     }
 
@@ -1105,7 +1110,7 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
         const words = getWordsFromText(latinText)
         if (!words.length) return
         trackEvent('converter-listen')
-        setNoVoice(!await speak(latinText))
+        setProblem(await speak(latinText) ? '' : 'noVoice')
     }
 
     // Share the result via the Web Share API, falling back to copying.
@@ -1121,7 +1126,10 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                 setCopySuccessRight(true)
                 setTimeout(() => setCopySuccessRight(false), 2000)
             }
-        } catch { /* user dismissed the share sheet — ignore */ }
+        } catch (err) {
+            // AbortError: the visitor closed the share sheet.
+            if (err?.name !== 'AbortError') setProblem('copy')
+        }
     }
 
     const handleDownloadLeft = async () => {
@@ -1306,12 +1314,8 @@ const LatinBalineseConverter = ({ locale: propLocale, setLocale: propSetLocale, 
                 </BenchPane>
             </Workbench>
 
-            {noVoice && (
-                <p role="status" className="bench-note" style={{ marginTop: 12 }}>
-                    {locale === 'id'
-                        ? 'Perangkat atau peramban ini belum punya suara bahasa Indonesia. Pasang suara bahasa Indonesia di pengaturan perangkat, lalu coba lagi.'
-                        : 'This device or browser has no Indonesian voice. Install one in the device settings, then try again.'}
-                </p>
+            {problem && (
+                <p role="alert" className="bench-note" style={{ marginTop: 12, color: 'var(--danger)' }}>{errorText(problem, locale)}</p>
             )}
             <div className="bench-below">
                 {!isReverseMode ? (

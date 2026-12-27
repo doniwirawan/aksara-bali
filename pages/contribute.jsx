@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ReviewQueue, { Forms } from '../components/ReviewQueue'
 import { useAuth } from '../context/AuthContext'
+import { errorText } from '../utils/errors'
 import { communityOverview } from '../utils/community'
 
 const URL = 'https://aksarabali.org/contribute/'
@@ -46,12 +47,13 @@ const T = {
   },
 }
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
   try {
     return { props: { overview: JSON.parse(JSON.stringify(await communityOverview())) } }
   } catch (err) {
     console.error('Contribute page error:', err.message)
-    return { props: { overview: { maintainers: [], supporters: [], recent: [], accepted: 0, pending: 0 } } }
+    res.statusCode = 503
+    return { props: { overview: null } }
   }
 }
 
@@ -124,6 +126,8 @@ export default function ContributePage({ locale, setLocale, overview }) {
             </dl>
           </section>
 
+          {!overview && <p role="alert" style={{ color: 'var(--danger)', marginTop: 40 }}>{errorText('content', locale)}</p>}
+          {overview && <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 40, marginTop: 40 }}>
             <People title={t.maintainers} people={overview.maintainers} empty={t.noMaintainers} />
             <People title={t.supporters} people={overview.supporters} empty={t.noSupporters} />
@@ -147,6 +151,7 @@ export default function ContributePage({ locale, setLocale, overview }) {
               </ul>
             ) : <p style={muted}>{t.noHistory}</p>}
           </section>
+          </>}
         </main>
         <Footer darkMode={darkMode} locale={locale || 'id'} />
       </div>

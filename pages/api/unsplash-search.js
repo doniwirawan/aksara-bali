@@ -1,16 +1,19 @@
+import { apiError } from '../../utils/errors'
+
 export default async function handler(req, res) {
   const { query = 'bali', page = 1, per_page = 12 } = req.query
   const key = process.env.UNSPLASH_ACCESS_KEY
 
-  if (!key) return res.status(500).json({ error: 'UNSPLASH_ACCESS_KEY not configured' })
+  if (!key) return res.status(500).json(apiError('photoKey'))
 
   // Always append "bali" to the query so photos are always Bali-related
   const searchQuery = query.toLowerCase().includes('bali') ? query : `bali ${query}`
 
   const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(searchQuery)}&per_page=${per_page}&page=${page}&orientation=landscape`
-  const r = await fetch(url, { headers: { Authorization: `Client-ID ${key}` } })
+  const r = await fetch(url, { headers: { Authorization: `Client-ID ${key}` } }).catch(() => null)
 
-  if (!r.ok) return res.status(r.status).json({ error: 'Unsplash API error' })
+  // Not Unsplash's own status: a 401 there says nothing about this session.
+  if (!r?.ok) return res.status(502).json(apiError('photos'))
 
   const data = await r.json()
   const photos = data.results.map(p => ({

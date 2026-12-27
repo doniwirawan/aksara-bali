@@ -9,13 +9,13 @@ import { insert, one, query, setting, utc } from '../../../utils/db'
 import {
   allowAttempt, checkPassword, clientIp, endSession, getUser, hashPassword, newToken, publicUser, sha256, startSession,
 } from '../../../utils/auth'
-import { cleanName, NAME_ERROR, NAME_TAKEN } from '../../../utils/community'
+import { cleanName } from '../../../utils/community'
+import { apiError } from '../../../utils/errors'
 import { sendMail } from '../../../utils/mail'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const TOO_MANY = 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.'
 
-const fail = (res, status, error) => res.status(status).json({ error })
+const fail = (res, status, code) => res.status(status).json(apiError(code))
 const validPassword = (p) => p.length >= 6 && p.length <= 200
 
 const actions = {
@@ -25,22 +25,22 @@ const actions = {
       allowAttempt('login', `${email}|${ip}`, 10, 15),
       allowAttempt('login-ip', ip, 100, 15),
     ])
-    if (allowed.includes(false)) return fail(res, 429, TOO_MANY)
+    if (allowed.includes(false)) return fail(res, 429, 'rate')
 
     const user = await one('SELECT * FROM users WHERE email = ?', [email])
-    if (!await checkPassword(password, user?.password_hash)) return fail(res, 401, 'Email atau password salah')
+    if (!await checkPassword(password, user?.password_hash)) return fail(res, 401, 'badLogin')
     await startSession(req, res, user.id)
     return res.status(200).json({ user: publicUser(user) })
   },
 
   async register(req, res, { email, password }) {
-    if (!EMAIL_RE.test(email) || email.length > 200) return fail(res, 400, 'Email tidak valid')
-    if (!validPassword(password)) return fail(res, 400, 'Password minimal 6 karakter')
+    if (!EMAIL_RE.test(email) || email.length > 200) return fail(res, 400, 'badEmail')
+    if (!validPassword(password)) return fail(res, 400, 'shortPassword')
     const name = cleanName(req.body?.displayName)
-    if (name === undefined) return fail(res, 400, NAME_ERROR)
+    if (name === undefined) return fail(res, 400, 'badName')
     const applying = req.body?.maintainer === true
-    if (applying && !name) return fail(res, 400, 'Pengelola perlu nama tampilan')
-    if (!await allowAttempt('register', clientIp(req), 10, 60)) return fail(res, 429, TOO_MANY)
+    if (applying && !name) return fail(res, 400, 'nameNeeded')
+    if (!await allowAttempt('register', clientIp(req), 10, 60)) return fail(res, 429, 'rate')
     try {
       await insert('users', {
         id: randomUUID(), email, password_hash: await hashPassword(password), created_at: utc(),
@@ -50,7 +50,7 @@ const actions = {
         maintainer_applied_at: applying ? utc() : null,
       })
     } catch (err) {
-      if (err.code === 'ER_DUP_ENTRY') return fail(res, 409, /display_name/.test(err.message) ? NAME_TAKEN : 'Email sudah terdaftar')
+      if (err.code === 'ER_DUP_ENTRY') return fail(res, 409, /display_name/.test(err.message) ? 'nameTaken' : 'emailTaken')
       throw err
     }
     return res.status(201).json({ ok: true })
@@ -66,7 +66,7 @@ const actions = {
       allowAttempt('forgot', email, 3, 60),
       allowAttempt('forgot-ip', clientIp(req), 20, 60),
     ])
-    if (allowed.includes(false)) return fail(res, 429, TOO_MANY)
+    if (allowed.includes(false)) return fail(res, 429, 'rate')
 
     const user = await one('SELECT id, email FROM users WHERE email = ?', [email])
     if (user) {
@@ -87,11 +87,11 @@ const actions = {
   },
 
   async reset(req, res, { password }) {
-    if (!validPassword(password)) return fail(res, 400, 'Password minimal 6 karakter')
-    if (!await allowAttempt('reset', clientIp(req), 20, 60)) return fail(res, 429, TOO_MANY)
+    if (!validPassword(password)) return fail(res, 400, 'shortPassword')
+    if (!await allowAttempt('reset', clientIp(req), 20, 60)) return fail(res, 429, 'rate')
     const row = await one('SELECT user_id FROM password_resets WHERE token_hash = ? AND expires_at > ?',
       [sha256(String(req.body?.token || '')), utc()])
-    if (!row) return fail(res, 400, 'Tautan reset tidak valid atau sudah kedaluwarsa')
+    if (!row) return fail(res, 400, 'badResetLink')
 
     // Opening the mailed link proves the address, so this also confirms it.
     await query('UPDATE users SET password_hash = ?, email_confirmed_at = COALESCE(email_confirmed_at, ?) WHERE id = ?',
@@ -107,14 +107,14 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
     if (action === 'me' && req.method === 'GET') return res.status(200).json({ user: await getUser(req) })
-    if (!Object.hasOwn(actions, action)) return fail(res, 404, 'Not found')
-    if (req.method !== 'POST') return fail(res, 405, `Method ${req.method} not allowed`)
+    if (!Object.hasOwn(actions, action)) return fail(res, 404, 'notFound')
+    if (req.method !== 'POST') return res.status(405).json({ error: `Method ${req.method} not allowed` })
     return await actions[action](req, res, {
       email: String(req.body?.email || '').trim().toLowerCase(),
       password: String(req.body?.password || ''),
     })
   } catch (err) {
     console.error(`Auth ${action} error:`, err)
-    return fail(res, 500, 'Terjadi kesalahan pada server')
+    return fail(res, 500, 'server')
   }
 }

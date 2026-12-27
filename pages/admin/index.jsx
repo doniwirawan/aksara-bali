@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useAuth } from '../../context/AuthContext'
+import { errorText, responseError } from '../../utils/errors'
 import {
   BarChart3, PenLine, HelpCircle, Users, RefreshCw, Zap, Target, Flame,
   CheckCircle, ClipboardList, X, Image as ImageIcon, Clock, Trash2, Eye, EyeOff,
@@ -78,11 +79,32 @@ export default function AdminDashboard() {
   const [pickerQuery, setPickerQuery] = useState('')
   const [pickerPhotos, setPickerPhotos] = useState([])
   const [pickerLoading, setPickerLoading] = useState(false)
+  const [pickerError, setPickerError] = useState('')
   const pickerPage = useRef(1)
 
-  const getHeaders = () => ({ 'Content-Type': 'application/json' })
+  // Red bar above the tabs' content: what failed, then why.
+  const [problem, setProblem] = useState('')
+
+  // GET url into state; what is on screen stays when it fails.
+  const load = useCallback(async (url, set, setBusy) => {
+    setBusy(true)
+    const res = await fetch(url).catch(() => null)
+    if (res?.ok) set(await res.json())
+    else setProblem(`Data gagal dimuat. ${await responseError(res)}`)
+    setBusy(false)
+  }, [])
+
+  // Resolves true when the change was saved.
+  const send = async (url, method, body) => {
+    setProblem('')
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+    if (!res?.ok) setProblem(`${method === 'DELETE' ? 'Belum terhapus.' : 'Belum tersimpan.'} ${await responseError(res)}`)
+    return !!res?.ok
+  }
 
   // Read ?tab= query param and apply once authenticated
+  useEffect(() => { setProblem('') }, [activeTab])
+
   useEffect(() => {
     if (!authenticated) return
     const tab = router.query.tab
@@ -97,32 +119,23 @@ export default function AdminDashboard() {
     if (authError) { setError(authError.message); return }
     if (!data.user.admin) {
       await signOut()
-      setError('Akun ini bukan admin')
+      setError(errorText('notAdmin'))
     }
   }
 
   // ─── Stats ────────────────────────────────────────────────
   const fetchStats = useCallback(async () => {
     setStatsLoading(true)
-    try {
-      const [c, q, w, ev] = await Promise.all([
-        fetch('/api/conversions/'), fetch('/api/quiz-results/'), fetch('/api/writing-checks/'), fetch('/api/events/'),
-      ])
-      if (c.ok) setStats(await c.json())
-      if (q.ok) setQuizStats(await q.json())
-      if (w.ok) setWritingStats(await w.json())
-      if (ev.ok) setEventStats(await ev.json())
-    } catch (e) { console.error(e) }
+    const quiet = () => {}
+    await Promise.all([
+      load('/api/conversions/', setStats, quiet), load('/api/quiz-results/', setQuizStats, quiet),
+      load('/api/writing-checks/', setWritingStats, quiet), load('/api/events/', setEventStats, quiet),
+    ])
     setStatsLoading(false)
-  }, [])
+  }, [load])
 
   // ─── Blog ─────────────────────────────────────────────────
-  const fetchBlog = useCallback(async () => {
-    setBlogLoading(true)
-    const res = await fetch('/api/blog-posts/', { headers: getHeaders() })
-    if (res.ok) setBlogPosts(await res.json())
-    setBlogLoading(false)
-  }, [])
+  const fetchBlog = useCallback(() => load('/api/blog-posts/', setBlogPosts, setBlogLoading), [load])
 
   const saveBlog = async (e) => {
     e.preventDefault()
@@ -133,15 +146,11 @@ export default function AdminDashboard() {
     }
     const method = editingBlog ? 'PUT' : 'POST'
     if (editingBlog) payload.id = editingBlog
-    const res = await fetch('/api/blog-posts/', { method, headers: getHeaders(), body: JSON.stringify(payload) })
-    if (res.ok) {
+    if (await send('/api/blog-posts/', method, payload)) {
       setShowBlogForm(false)
       setEditingBlog(null)
       setBlogForm(EMPTY_POST)
       fetchBlog()
-    } else {
-      const err = await res.json()
-      alert('Error: ' + err.error)
     }
     setBlogSaving(false)
   }
@@ -156,14 +165,14 @@ export default function AdminDashboard() {
     setDeleteModal({
       label: `Hapus artikel "${title}"?`,
       onConfirm: async () => {
-        await fetch('/api/blog-posts/', { method: 'DELETE', headers: getHeaders(), body: JSON.stringify({ id }) })
+        await send('/api/blog-posts/', 'DELETE', { id })
         fetchBlog()
       },
     })
   }
 
   const toggleBlogPublish = async (post) => {
-    await fetch('/api/blog-posts/', { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ id: post.id, published: !post.published }) })
+    await send('/api/blog-posts/', 'PUT', { id: post.id, published: !post.published })
     fetchBlog()
   }
 
@@ -171,42 +180,26 @@ export default function AdminDashboard() {
   const [suggestions, setSuggestions] = useState([])
   const [sugLoading, setSugLoading] = useState(false)
 
-  const fetchSuggestions = useCallback(async () => {
-    setSugLoading(true)
-    const res = await fetch('/api/dictionary-suggestions/', { headers: getHeaders() })
-    if (res.ok) setSuggestions(await res.json())
-    setSugLoading(false)
-  }, [])
+  const fetchSuggestions = useCallback(() => load('/api/dictionary-suggestions/', setSuggestions, setSugLoading), [load])
 
   const setSuggestionStatus = async (id, status) => {
-    await fetch('/api/dictionary-suggestions/', {
-      method: 'PUT', headers: getHeaders(), body: JSON.stringify({ id, status }),
-    })
+    await send('/api/dictionary-suggestions/', 'PUT', { id, status })
     fetchSuggestions()
   }
 
   // ─── FAQ ──────────────────────────────────────────────────
-  const fetchFaq = useCallback(async () => {
-    setFaqLoading(true)
-    const res = await fetch('/api/faq-items/', { headers: getHeaders() })
-    if (res.ok) setFaqItems(await res.json())
-    setFaqLoading(false)
-  }, [])
+  const fetchFaq = useCallback(() => load('/api/faq-items/', setFaqItems, setFaqLoading), [load])
 
   const saveFaq = async (e) => {
     e.preventDefault()
     setFaqSaving(true)
     const method = editingFaq ? 'PUT' : 'POST'
     const payload = editingFaq ? { ...faqForm, id: editingFaq } : faqForm
-    const res = await fetch('/api/faq-items/', { method, headers: getHeaders(), body: JSON.stringify(payload) })
-    if (res.ok) {
+    if (await send('/api/faq-items/', method, payload)) {
       setShowFaqForm(false)
       setEditingFaq(null)
       setFaqForm(EMPTY_FAQ)
       fetchFaq()
-    } else {
-      const err = await res.json()
-      alert('Error: ' + err.error)
     }
     setFaqSaving(false)
   }
@@ -214,7 +207,7 @@ export default function AdminDashboard() {
   const editFaq = (item) => { setFaqForm(item); setEditingFaq(item.id); setShowFaqForm(true) }
 
   const saveFaqToggle = async (item) => {
-    await fetch('/api/faq-items/', { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ id: item.id, published: !item.published }) })
+    await send('/api/faq-items/', 'PUT', { id: item.id, published: !item.published })
     fetchFaq()
   }
 
@@ -222,7 +215,7 @@ export default function AdminDashboard() {
     setDeleteModal({
       label: `Hapus FAQ "${question}"?`,
       onConfirm: async () => {
-        await fetch('/api/faq-items/', { method: 'DELETE', headers: getHeaders(), body: JSON.stringify({ id }) })
+        await send('/api/faq-items/', 'DELETE', { id })
         fetchFaq()
       },
     })
@@ -232,8 +225,10 @@ export default function AdminDashboard() {
   const searchUnsplash = useCallback(async (q = '', page = 1) => {
     setPickerLoading(true)
     const query = q || pickerQuery || 'bali temple culture'
-    const res = await fetch(`/api/unsplash-search/?query=${encodeURIComponent(query)}&page=${page}&per_page=12`)
-    if (res.ok) {
+    setPickerError('')
+    const res = await fetch(`/api/unsplash-search/?query=${encodeURIComponent(query)}&page=${page}&per_page=12`).catch(() => null)
+    if (!res?.ok) setPickerError(await responseError(res))
+    else {
       const data = await res.json()
       setPickerPhotos(prev => page === 1 ? data.photos : [...prev, ...data.photos])
     }
@@ -275,19 +270,9 @@ export default function AdminDashboard() {
     fetchStats()
   }, [authenticated, fetchStats])
 
-  const fetchUsers = useCallback(async () => {
-    setUsersLoading(true)
-    const res = await fetch('/api/admin-users/', { headers: getHeaders() })
-    if (res.ok) setUsers(await res.json())
-    setUsersLoading(false)
-  }, [])
+  const fetchUsers = useCallback(() => load('/api/admin-users/', setUsers, setUsersLoading), [load])
 
-  const fetchLeads = useCallback(async () => {
-    setLeadsLoading(true)
-    const res = await fetch('/api/email-leads/', { headers: getHeaders() })
-    if (res.ok) setLeads(await res.json())
-    setLeadsLoading(false)
-  }, [])
+  const fetchLeads = useCallback(() => load('/api/email-leads/', setLeads, setLeadsLoading), [load])
 
   // Unique addresses, newest capture first — that's the mailing list.
   const uniqueLeads = () => {
@@ -323,7 +308,7 @@ export default function AdminDashboard() {
   }
 
   const setUserRole = async (id, role) => {
-    await fetch('/api/admin-users/', { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ id, role }) })
+    await send('/api/admin-users/', 'PUT', { id, role })
     fetchUsers()
   }
 
@@ -331,7 +316,7 @@ export default function AdminDashboard() {
     setDeleteModal({
       label: `Hapus akun "${userEmail}"?`,
       onConfirm: async () => {
-        await fetch('/api/admin-users/', { method: 'DELETE', headers: getHeaders(), body: JSON.stringify({ id }) })
+        await send('/api/admin-users/', 'DELETE', { id })
         fetchUsers()
       },
     })
@@ -377,7 +362,7 @@ export default function AdminDashboard() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {error && <p style={{ color: '#ef4444', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
+              {error && <p role="alert" style={{ color: '#ef4444', fontSize: '13px', margin: '0 0 10px' }}>{error}</p>}
               <button type="submit" style={{ ...s.btn(), width: '100%', padding: '12px', fontSize: '15px' }}>Masuk</button>
             </form>
             <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '13px' }}>
@@ -434,6 +419,12 @@ export default function AdminDashboard() {
         </div>
 
         <main style={{ maxWidth: 1000, margin: '0 auto', padding: '24px 16px' }}>
+          {problem && (
+            <div role="alert" style={{ position: 'sticky', top: 8, zIndex: 20, display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, padding: '12px 16px', borderRadius: 8, fontSize: 14, background: 'var(--danger-tint)', color: 'var(--danger)', border: '1px solid var(--danger)' }}>
+              <span style={{ flex: 1 }}>{problem}</span>
+              <button type="button" onClick={() => setProblem('')} aria-label="Tutup" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', display: 'flex' }}><X size={16} /></button>
+            </div>
+          )}
 
           {/* ── STATS TAB ── */}
           {activeTab === 'stats' && (
@@ -692,7 +683,7 @@ export default function AdminDashboard() {
                               <div style={{ textAlign: 'center', padding: '40px', color: '#888' }}>Memuat foto Bali...</div>
                             ) : pickerPhotos.length === 0 ? (
                               <div style={{ textAlign: 'center', padding: '40px', color: '#888' }}>
-                                <p>Tidak ada foto. Pastikan <code>UNSPLASH_ACCESS_KEY</code> sudah diset di Vercel env vars.</p>
+                                <p role={pickerError ? 'alert' : undefined}>{pickerError || 'Tidak ada foto yang cocok. Coba kata lain.'}</p>
                               </div>
                             ) : (
                               <>

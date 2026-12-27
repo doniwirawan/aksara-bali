@@ -541,10 +541,12 @@ Teknologi bukan ancaman bagi aksara Bali — ia adalah alat. Tantangannya adalah
 
 export async function getServerSideProps({ params }) {
   let data = null
+  let failure = null
   try {
     data = await getPost(params.slug)
   } catch (err) {
     console.error('Blog post error:', err)
+    failure = err
   }
 
   const normalizePost = (d) => ({
@@ -586,6 +588,8 @@ export async function getServerSideProps({ params }) {
   const hardcoded = BLOG_CONTENT[params.slug]
   if (hardcoded) return { props: { post: hardcoded, slug: params.slug, relatedPosts: [] } }
 
+  // 500, not 404: search engines drop pages that answer 404.
+  if (failure) throw failure
   return { notFound: true }
 }
 

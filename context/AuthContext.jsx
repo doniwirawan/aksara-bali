@@ -1,18 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { apiFetch, postJson } from '../utils/api'
+import { responseError } from '../utils/errors'
 
 const AuthContext = createContext({})
 
 // Every call resolves to { data, error } and never throws, so pages only have
 // to look at `error`.
 async function call(action, body = {}) {
-  try {
-    const res = await postJson(`/api/auth/${action}`, body)
-    const data = await res.json()
-    return res.ok ? { data, error: null } : { data: null, error: { message: data.error } }
-  } catch {
-    return { data: null, error: { message: 'Tidak dapat terhubung ke server' } }
-  }
+  const res = await postJson(`/api/auth/${action}`, body).catch(() => null)
+  const data = res?.ok ? await res.json().catch(() => null) : null
+  // The account pages are in Indonesian.
+  return data ? { data, error: null } : { data: null, error: { message: await responseError(res, 'id') } }
 }
 
 export function AuthProvider({ children }) {

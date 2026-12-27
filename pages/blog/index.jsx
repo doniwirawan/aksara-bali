@@ -1,11 +1,12 @@
 import Head from 'next/head'
 import { useState, useEffect } from 'react'
 import { listPosts } from '../../utils/blog'
+import { errorText } from '../../utils/errors'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import { Search, Star, Calendar, Clock } from 'lucide-react'
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
   try {
     const posts = (await listPosts()).map(p => ({
       slug: p.slug,
@@ -22,7 +23,8 @@ export async function getServerSideProps() {
     return { props: { posts } }
   } catch (err) {
     console.error('Blog list error:', err)
-    return { props: { posts: [] } }
+    res.statusCode = 503
+    return { props: { posts: [], failed: true } }
   }
 }
 
@@ -35,7 +37,7 @@ const CATEGORIES = [
   { id: 'Teknologi & Budaya', labelId: 'Teknologi & Budaya', labelEn: 'Technology & Culture' },
 ]
 
-export default function BlogIndex({ locale, setLocale, posts = [] }) {
+export default function BlogIndex({ locale, setLocale, posts = [], failed }) {
   const [darkMode, setDarkMode] = useState(false)
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -277,7 +279,7 @@ export default function BlogIndex({ locale, setLocale, posts = [] }) {
           {filteredPosts.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: mutedColor }}>
               <Search size={48} style={{ marginBottom: '12px', opacity: 0.6 }} />
-              <p>{lang === 'en' ? 'No articles match your search.' : 'Tidak ada artikel yang cocok dengan pencarian Anda.'}</p>
+              <p role={failed ? 'alert' : undefined}>{failed ? errorText('content', lang) : lang === 'en' ? 'No articles match your search.' : 'Tidak ada artikel yang cocok dengan pencarian Anda.'}</p>
             </div>
           )}
         </main>

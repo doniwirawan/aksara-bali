@@ -52,7 +52,7 @@ function loadImage(src) {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
-    img.onerror = reject
+    img.onerror = () => reject(Object.assign(new Error('Image could not be decoded'), { code: 'badImage' }))
     img.src = src instanceof Blob ? URL.createObjectURL(src) : src
   })
 }

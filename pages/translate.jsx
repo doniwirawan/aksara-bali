@@ -7,6 +7,7 @@ import { convertLatinToBalinese } from '../utils/balineseConverter'
 import { createKamus } from '@aksara-bali/kamus'
 import { applyChanges, entryKey } from '../utils/kamusChanges'
 import { useAuth } from '../context/AuthContext'
+import { errorText, responseError } from '../utils/errors'
 
 const BASE = 'https://aksarabali.org'
 
@@ -68,7 +69,7 @@ const T = {
     fThanks: 'Terima kasih — usulan Anda sudah masuk dan akan ditinjau.',
     fNeedId: 'Isi dulu kata bahasa Indonesianya.',
     fNeedBali: 'Isi setidaknya satu bentuk bahasa Bali.',
-    fFailed: 'Gagal mengirim. Coba lagi sebentar lagi.',
+    retry: 'Coba lagi',
     flag: 'Sunting / laporkan',
     community: { kontributor: 'Ditambahkan oleh', suntingan: 'Disunting oleh', guest: 'kontributor tanpa nama' },
     creditAs: 'Usulan ini dicatat atas nama',
@@ -132,7 +133,7 @@ const T = {
     fThanks: 'Thank you — your suggestion has been received and will be reviewed.',
     fNeedId: 'Please fill in the Indonesian word first.',
     fNeedBali: 'Please provide at least one Balinese form.',
-    fFailed: 'Could not send. Please try again shortly.',
+    retry: 'Try again',
     flag: 'Edit / report',
     community: { kontributor: 'Added by', suntingan: 'Edited by', guest: 'an unnamed contributor' },
     creditAs: 'This will be credited to',
@@ -178,6 +179,10 @@ export default function TranslatePage({ locale, setLocale }) {
   const { user } = useAuth()
   const [flagState, setFlagState] = useState('idle')
   const [formError, setFormError] = useState('')
+  const [flagError, setFlagError] = useState('')
+  // Which dictionary failed to load ('word' or 'kuno'), and a counter to load again.
+  const [loadFailed, setLoadFailed] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const lang = locale === 'en' ? 'en' : 'id'
   const t = T[lang]
 
@@ -190,19 +195,19 @@ export default function TranslatePage({ locale, setLocale }) {
     // The printed dictionary still works when the community changes cannot load.
     const changes = fetch('/api/kamus-changes/').then(r => (r.ok ? r.json() : [])).catch(() => [])
     fetch('/data/kamus-bali.json')
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`kamus ${r.status}`))))
       .then(async d => setEntries(applyChanges(d.entries || [], await changes)))
-      .catch(() => setEntries([]))
-  }, [])
+      .catch(() => setLoadFailed('word'))
+  }, [attempt])
 
   // Old Balinese is a separate dictionary, loaded only when its tab opens.
   useEffect(() => {
     if (mode !== 'kuno' || kuno) return
     fetch('/data/kamus-bali-kuno.json')
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`kamus kuno ${r.status}`))))
       .then(d => setKuno(d.entries || []))
-      .catch(() => setKuno([]))
-  }, [mode, kuno])
+      .catch(() => setLoadFailed('kuno'))
+  }, [mode, kuno, attempt])
 
   const kunoKamus = useMemo(() => createKamus(kuno || [], { fields: ['k', 'i'] }), [kuno])
   const kunoResults = useMemo(() => (kuno ? kunoKamus.search(kunoQuery) : []), [kunoKamus, kuno, kunoQuery])
@@ -227,26 +232,24 @@ export default function TranslatePage({ locale, setLocale }) {
     if (!form.indonesian.trim()) { setFormError(t.fNeedId); return }
     if (!(form.andap || form.singgih || form.sor || form.mider).trim?.()) { setFormError(t.fNeedBali); return }
     setFormState('sending')
-    try {
-      const res = await fetch('/api/dictionary-suggestions/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-      if (!res.ok) throw new Error('failed')
-      setFormState('done')
-      setForm({ indonesian: '', andap: '', singgih: '', sor: '', mider: '', note: '', contributor: '', website: '' })
-    } catch {
+    const res = await fetch('/api/dictionary-suggestions/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    }).catch(() => null)
+    if (!res?.ok) {
+      setFormError(await responseError(res, lang))
       setFormState('idle')
-      setFormError(t.fFailed)
+      return
     }
-  }, [form, t])
+    setFormState('done')
+    setForm({ indonesian: '', andap: '', singgih: '', sor: '', mider: '', note: '', contributor: '', website: '' })
+  }, [form, t, lang])
 
   const submitFlag = useCallback(async (entry) => {
     if (!flagNote.trim()) { setFlagState('need-note'); return }
     setFlagState('sending')
-    try {
-      const res = await fetch('/api/dictionary-suggestions/', {
+    const res = await fetch('/api/dictionary-suggestions/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -261,22 +264,26 @@ export default function TranslatePage({ locale, setLocale }) {
           note: flagNote,
           reportedEntry: [entry.a, entry.s, entry.o, entry.m].filter(Boolean).join(' / '),
         }),
-      })
-      if (!res.ok) throw new Error('failed')
-      setFlagState('done')
-      setFlagNote('')
-      setTimeout(() => { setFlagFor(null); setFlagState('idle') }, 1800)
-    } catch {
+      }).catch(() => null)
+    if (!res?.ok) {
+      setFlagError(await responseError(res, lang))
       setFlagState('failed')
+      return
     }
-  }, [flagNote, flagWords])
+    setFlagState('done')
+    setFlagNote('')
+    setTimeout(() => { setFlagFor(null); setFlagState('idle') }, 1800)
+  }, [flagNote, flagWords, lang])
 
   const copy = useCallback(async (text, key) => {
     try {
       await navigator.clipboard.writeText(text)
       setCopied(key)
       setTimeout(() => setCopied(''), 1600)
-    } catch { /* clipboard unavailable */ }
+    } catch {
+      setCopied('failed')
+      setTimeout(() => setCopied(''), 5000)
+    }
   }, [])
 
   const bg = 'var(--ground)'
@@ -427,6 +434,19 @@ export default function TranslatePage({ locale, setLocale }) {
             </div>
           )}
 
+          {copied === 'failed' && (
+            <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 16, zIndex: 50, maxWidth: 480, margin: '0 auto', padding: '12px 16px', fontSize: 14, background: 'var(--danger-tint)', color: 'var(--danger)', border: '1px solid var(--danger)' }}>
+              {errorText('copy', lang)}
+            </p>
+          )}
+
+          {(mode === 'kuno' ? loadFailed === 'kuno' : loadFailed === 'word') && (
+            <p role="alert" style={{ color: 'var(--danger)', fontSize: 14, margin: '0 0 20px' }}>
+              {errorText('dictionary', lang)}
+              <button type="button" onClick={() => { setLoadFailed(''); setAttempt(n => n + 1) }} style={{ marginLeft: 12, padding: '6px 12px', fontSize: 13, fontWeight: 600, borderRadius: 0, border: '1px solid var(--line-strong)', background: 'transparent', color: 'var(--ink)', cursor: 'pointer' }}>{t.retry}</button>
+            </p>
+          )}
+
           {mode === 'kuno' && (
             <div style={{ marginBottom: 28 }}>
               <p style={{
@@ -497,7 +517,7 @@ export default function TranslatePage({ locale, setLocale }) {
             />
           </div>
 
-          {entries === null && <p style={{ color: mutedColor }}>{t.loading}</p>}
+          {entries === null && loadFailed !== 'word' && <p style={{ color: mutedColor }}>{t.loading}</p>}
 
           {entries !== null && query.trim().length < 2 && (
             <p style={{ color: mutedColor }}>{t.start}</p>
@@ -617,7 +637,7 @@ export default function TranslatePage({ locale, setLocale }) {
                           }}
                         />
                         {flagState === 'need-note' && <p style={{ color: 'var(--danger)', fontSize: 12, margin: '6px 0 0' }}>{t.flagNeedNote}</p>}
-                        {flagState === 'failed' && <p style={{ color: 'var(--danger)', fontSize: 12, margin: '6px 0 0' }}>{t.fFailed}</p>}
+                        {flagState === 'failed' && <p role="alert" style={{ color: 'var(--danger)', fontSize: 13, margin: '6px 0 0' }}>{flagError}</p>}
                         {flagState === 'done' && <p style={{ color: 'var(--ok)', fontSize: 12, margin: '6px 0 0' }}>{t.flagThanks}</p>}
                         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                           <button
@@ -728,7 +748,7 @@ export default function TranslatePage({ locale, setLocale }) {
                   style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
                 />
 
-                {formError && <p style={{ color: 'var(--danger)', fontSize: 13, margin: 0 }}>{formError}</p>}
+                {formError && <p role="alert" style={{ color: 'var(--danger)', fontSize: 13, margin: 0 }}>{formError}</p>}
 
                 <button
                   type="submit"

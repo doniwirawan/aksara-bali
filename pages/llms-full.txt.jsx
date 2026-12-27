@@ -24,10 +24,10 @@ export async function getServerSideProps({ res }) {
   const [posts, faq] = await Promise.all([
     query('SELECT slug, title, excerpt, content FROM blog_posts WHERE published = 1 ORDER BY created_at DESC'),
     query('SELECT question, answer FROM faq_items WHERE published = 1 ORDER BY sort_order'),
-  ]).catch((err) => { console.error('llms-full error:', err.message); return [[], []] })
+  ]).catch((err) => { console.error('llms-full error:', err.message); res.statusCode = 503; return [[], []] })
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate')
+  if (res.statusCode === 200) res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate')
   res.end([
     '# Aksara Bali: full text',
     `> Free Latin to Balinese script converter, Balinese dictionary and learning site. Index: ${BASE}/llms.txt`,

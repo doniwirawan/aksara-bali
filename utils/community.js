@@ -1,9 +1,6 @@
 // Contributor names and the public record of dictionary changes. Server-side only.
 import { query } from './db'
 
-export const NAME_ERROR = 'Nama tampilan 2–40 karakter, tanpa alamat email atau tautan'
-export const NAME_TAKEN = 'Nama tampilan sudah dipakai'
-
 // A usable name, null when left empty, undefined when not allowed.
 export function cleanName(value) {
   const name = String(value ?? '').normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim()

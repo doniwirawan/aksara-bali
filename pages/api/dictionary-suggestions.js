@@ -1,5 +1,6 @@
 import { insert, one, query, update, utc } from '../../utils/db'
 import { QUIZ_CATEGORIES, DIFFICULTIES } from '../../utils/quizCategories'
+import { apiError } from '../../utils/errors'
 import { allowAttempt, canReview, clientIp, getUser } from '../../utils/auth'
 
 const clean = (v, max = 200) =>
@@ -26,19 +27,19 @@ async function suggest(req, res) {
   const note = clean(body.note, 500)
   const target = kind === 'edit' ? cleanTarget(body.target) : null
 
-  if (!words.indonesian) return res.status(400).json({ error: 'Missing Indonesian word' })
+  if (!words.indonesian) return res.status(400).json(apiError('needIndonesian'))
   if (kind !== 'flag' && !(words.andap || words.singgih || words.sor || words.mider)) {
-    return res.status(400).json({ error: 'Provide at least one Balinese form' })
+    return res.status(400).json(apiError('needBalinese'))
   }
   if (kind === 'quiz' && !(/^[\p{L}' -]{2,60}$/u.test(words.andap) && QUIZ_CATEGORIES.includes(body.category) && DIFFICULTIES.includes(body.difficulty))) {
-    return res.status(400).json({ error: 'Invalid quiz word, category or difficulty' })
+    return res.status(400).json(apiError('badQuizWord'))
   }
   // Reviewers need to know what is wrong, or why it changes.
-  if (['edit', 'flag'].includes(kind) && !note) return res.status(400).json({ error: 'Describe what is wrong with the entry' })
-  if (kind === 'edit' && !target) return res.status(400).json({ error: 'Missing entry to edit' })
+  if (['edit', 'flag'].includes(kind) && !note) return res.status(400).json(apiError('needNote'))
+  if (kind === 'edit' && !target) return res.status(400).json(apiError('invalid'))
   // Honeypot: real users never fill this.
   if (clean(body.website)) return res.status(200).json({ ok: true })
-  if (!await allowAttempt('suggest', clientIp(req), 40, 60)) return res.status(429).json({ error: 'Too many suggestions' })
+  if (!await allowAttempt('suggest', clientIp(req), 40, 60)) return res.status(429).json(apiError('rate'))
 
   const user = await getUser(req)
   await insert('dictionary_suggestions', {
@@ -61,7 +62,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') return await suggest(req, res)
 
     const user = await getUser(req)
-    if (!canReview(user)) return res.status(401).json({ error: 'Unauthorized' })
+    if (!canReview(user)) return res.status(401).json(apiError('auth'))
 
     if (req.method === 'GET') {
       return res.status(200).json(await query(`
@@ -76,13 +77,13 @@ export default async function handler(req, res) {
     if (req.method === 'PUT') {
       const { id, status } = req.body || {}
       if (!id || !['pending', 'accepted', 'rejected'].includes(status)) {
-        return res.status(400).json({ error: 'Missing id or invalid status' })
+        return res.status(400).json(apiError('invalid'))
       }
       const row = await one('SELECT user_id FROM dictionary_suggestions WHERE id = ?', [Number(id)])
-      if (!row) return res.status(404).json({ error: 'Not found' })
+      if (!row) return res.status(404).json(apiError('notFound'))
       // A second pair of eyes; the admin may be the only one there is.
       if (row.user_id === user.id && !user.admin) {
-        return res.status(403).json({ error: 'Usulan sendiri harus ditinjau pengelola lain' })
+        return res.status(403).json(apiError('ownSuggestion'))
       }
       const pending = status === 'pending'
       await update('dictionary_suggestions', Number(id), {
@@ -92,7 +93,7 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error('dictionary-suggestions error:', err)
-    return res.status(500).json({ error: 'Database error' })
+    return res.status(500).json(apiError('server'))
   }
 
   res.status(405).json({ error: 'Method not allowed' })

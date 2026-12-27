@@ -45,7 +45,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true })
     }
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Slug sudah dipakai' })
+    if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Slug sudah dipakai', code: 'slugTaken' })
     console.error('blog_posts error:', err)
     return res.status(500).json({ error: 'Database error' })
   }

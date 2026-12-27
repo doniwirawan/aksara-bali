@@ -40,7 +40,7 @@ is "matur suksma" (ᬫᬢᬸᬭ᭄ ᬲᬸᬓ᭄ᬲ᭄ᬫ).
 - [balinese script generator online](https://aksarabali.org/blog/balinese-script-generator-online/): What a Balinese script generator is, generator vs translator vs transliterator, sample conversions, saving results
 - [translate latin ke aksara bali](https://aksarabali.org/blog/translate-latin-ke-aksara-bali/): Step-by-step guide to converting Latin text to Balinese script, vowel-sign rules, accuracy tips, reverse direction
 - [menulis aksara bali online](https://aksarabali.org/blog/menulis-aksara-bali-online/): Three ways to write Balinese script online (converter, virtual keyboard, handwriting canvas) and how to paste results into other apps
-- [cara mengetik aksara bali keyboard](https://aksarabali.org/blog/cara-mengetik-aksara-bali-keyboard/): Typing Balinese on an ordinary QWERTY keyboard: conventions, taling vs pepet, the on-screen script keyboard, reading from a photo
+- [cara mengetik aksara bali keyboard](https://aksarabali.org/blog/cara-mengetik-aksara-bali-keyboard/): Typing Balinese on an ordinary QWERTY keyboard: conventions, taling vs pepet, the on-screen script keyboard
 - [nama dalam aksara bali](https://aksarabali.org/blog/nama-dalam-aksara-bali/): Writing your name in Balinese script, with Balinese, Indonesian, and foreign name examples and respelling rules
 - [copy paste aksara bali](https://aksarabali.org/blog/copy-paste-aksara-bali/): Ready-to-copy Balinese script blocks: greetings, common words, the 18 base letters, numerals, punctuation, and where they paste cleanly
 - [aksara bali untuk tato dan desain](https://aksarabali.org/blog/aksara-bali-untuk-tato-dan-desain/): Preparing Balinese script for tattoos, invitations, and design, plus characters that should not be used decoratively
@@ -133,7 +133,6 @@ extra care.
 - Hand gesture drawing recognition using MediaPipe (webcam-based)
 - Virtual Balinese keyboard for direct script input
 - Reverse mode: Balinese script back to Latin
-- OCR: read Balinese script from a photo
 - Word-art export as transparent PNG
 - Text-to-speech pronunciation of the Latin text
 - PWA (Progressive Web App) — installable, works offline
